@@ -40,14 +40,15 @@
 
 <header class="kepala jangan-cetak">
 	<div class="lebar">
-		<a class="merek" href="/">
+		<a class="merek" href="/" aria-label={NAMA + ", beranda"}>
 			<img src="/logo-dkm.png" alt="" width="187" height="188" />
-			<span>{NAMA}</span>
+			<span>Masjid MAAR 3<small>Orchid Green Park</small></span>
 		</a>
 		<nav aria-label="Menu utama">
-			{#each menu.filter((m) => m.id !== 'lokasi') as m (m.id)}<a href="{awal}#{m.id}">{m.label}</a>{/each}
+			{#each menu.filter((m) => ['desain', 'tahapan', 'kabar', 'anggaran'].includes(m.id)) as m (m.id)}<a href="{awal}#{m.id}">{m.label}</a>{/each}
 		</nav>
-		<a class="tombol" href="{awal}#donasi">Donasi</a>
+		<a class="laporan" href="/laporan">Laporan dana</a>
+		<a class="tombol" href="{awal}#donasi">Donasi <span aria-hidden="true">↗</span></a>
 	</div>
 </header>
 
@@ -74,6 +75,7 @@
 		<p>Dikelola oleh panitia pembangunan dan DKM Masjid Muniroh Abdullah Ar-Rukban 3, Orchid Green Park.</p>
 		<ul>
 			<li><a href="/">Beranda</a></li>
+				{#each menu.filter((m) => ['kebutuhan', 'profil', 'tanya', 'lokasi'].includes(m.id)) as m (m.id)}<li><a href="{awal}#{m.id}">{m.label}</a></li>{/each}
 			<li><a href="/laporan">Laporan dana</a></li>
 			<li><a href="/kabar">Kabar pembangunan</a></li>
 			<li><a href="/admin" rel="nofollow">Masuk panitia</a></li>
@@ -89,6 +91,9 @@
 	.kepala { background: var(--putih); border-bottom: 1px solid var(--garis); }
 	.kepala .lebar { display: flex; align-items: center; gap: 1rem; min-height: 4.25rem; }
 	.merek { display: flex; align-items: center; gap: 0.7rem; min-height: 2.75rem; margin-right: auto; color: var(--tinta); text-decoration: none; font-weight: 680; font-stretch: 108%; line-height: 1.15; }
+	.merek small { display: block; color: var(--tinta-2); font-size: .65rem; font-weight: 555; letter-spacing: .08em; text-transform: uppercase; margin-top: .22rem; }
+	.laporan { display: inline-flex; align-items: center; min-height: 2.75rem; font-size: .86rem; color: var(--tinta); text-decoration: none; font-weight: 600; }
+	.laporan:hover { color: var(--bata); text-decoration: underline; }
 	.merek img { width: 2.9rem; height: auto; flex: none; }
 	.kepala nav, .kepala .tombol { display: none; }
 
@@ -113,11 +118,11 @@
 	/* Fokus dan jangkar tidak boleh tertutup bilah bawah. */
 	:global(html:has(.bilah)) { scroll-padding-top: 1rem; scroll-padding-bottom: 5.5rem; }
 
-	@media (min-width: 75em) {
+	@media (min-width: 58em) {
 		.bilah { display: none; }
 		.kepala { position: sticky; top: 0; z-index: 20; }
 		.kepala nav { display: flex; }
-		.kepala nav a { display: flex; align-items: center; min-height: 2.75rem; padding: 0 0.6rem; color: var(--tinta); text-decoration: none; font-size: 0.92rem; font-weight: 580; white-space: nowrap; }
+		.kepala nav a { display: flex; align-items: center; min-height: 2.75rem; padding: 0 0.6rem; color: var(--tinta); text-decoration: none; font-size: 0.88rem; font-weight: 580; white-space: nowrap; }
 		.kepala nav a:hover { color: var(--bata); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.4em; }
 		.kepala .tombol { display: inline-flex; min-height: 2.75rem; }
 		.kaki { padding-bottom: 2.5rem; }

@@ -26,10 +26,10 @@
 <Kerangka beranda notice={site.content.notice} tanpa={site.content.faq.length ? [] : ['tanya']}>
 	<Hero title={site.content.heroTitle} lead={site.content.heroLead} />
 	<StatusDana funds={site.funds} />
-	<Kebutuhan content={site.content} />
-	<Desain />
 	<Tahapan {gagal} phases={site.phases} plan={site.content.groundbreakingPlan} actual={site.content.groundbreakingActual} />
 	<Kabar {gagal} updates={site.updates} />
+	<Kebutuhan content={site.content} />
+	<Desain />
 	<Anggaran budget={site.budget} />
 	<Dana funds={site.funds} latest={site.latest} content={site.content} />
 	<Donasi {gagal} donation={site.donation} packages={site.packages} hadith={site.content.hadithBuild} />

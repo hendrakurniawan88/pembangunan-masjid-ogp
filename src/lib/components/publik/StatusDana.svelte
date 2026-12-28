@@ -1,63 +1,84 @@
 <script lang="ts">
-	import { angka, persen, rupiah, rupiahRingkas, tanggal } from '#lib/format.ts';
+	import { angka, persen, rupiah, tanggal } from '#lib/format.ts';
 	import type { FundSummary } from '#lib/types.ts';
-	import DindingRoster, { hitungDinding } from './DindingRoster.svelte';
+	import DindingBata from './DindingBata.svelte';
 
 	let { funds }: { funds: FundSummary | null } = $props();
 </script>
 
-<section aria-labelledby="status-dana">
-	<h2 id="status-dana" class="hanya-pembaca">Status dana pembangunan</h2>
-	{#if funds}
-		<div class="pelat-atas">
-			<dl class="lebar">
-				<div class="utama">
-					<dt>Terkumpul per {tanggal(funds.collectedAsOf)}</dt>
-					<dd class="angka">{rupiah(funds.collected)}</dd>
-				</div>
-				<div>
-					<dt>Kebutuhan sesuai RAB</dt>
-					<dd class="angka">{rupiah(funds.target)}</dd>
-				</div>
-				<div>
-					<dt>Masih dibutuhkan</dt>
-					<dd class="angka">{rupiah(funds.shortfall)}</dd>
-				</div>
-			</dl>
+<section class="ringkasan" aria-labelledby="status-dana">
+	<div class={["lebar panel", { berdinding: !funds || funds.target > 0, tersedia: funds }]}>
+		<div class="rincian">
+			<h2 id="status-dana">Dana pembangunan</h2>
+			{#if funds}
+				<dl>
+					<div class="utama">
+						<dt>Terkumpul per <time datetime={funds.collectedAsOf}>{tanggal(funds.collectedAsOf)}</time></dt>
+						<dd class="angka">{rupiah(funds.collected)}</dd>
+					</div>
+					<div>
+						<dt>Kebutuhan sesuai RAB</dt>
+						<dd class="angka">{rupiah(funds.target)}</dd>
+					</div>
+					<div>
+						<dt>Masih dibutuhkan</dt>
+						<dd class="angka">{rupiah(funds.shortfall)}</dd>
+					</div>
+				</dl>
+				{#if funds.target > 0}
+					<p class="capaian"><strong>{persen(funds.percent)}</strong> dari kebutuhan dana</p>
+					<div class="batang" aria-hidden="true"><span style:width="{funds.percent}%"></span></div>
+				{/if}
+				<p class="catatan-kas">
+					{#if funds.donationCount === 0}
+						Donasi sesudah {tanggal(funds.opening.asOf)} belum tercatat di sini.
+					{:else}
+						Termasuk {angka(funds.donationCount)} donasi yang dicatat sesudah {tanggal(funds.opening.asOf)}.
+					{/if}
+				</p>
+			{:else}
+				<p class="gagal">Data dana sedang tidak dapat dimuat. Silakan buka kembali beberapa saat lagi.</p>
+			{/if}
 		</div>
-		{#if funds.target > 0}
-			<DindingRoster {funds} />
-			<div class="pelat-bawah">
-				<div class="lebar">
-					<p>
-						<strong>Satu roster mewakili {rupiahRingkas(hitungDinding(funds.target, 0).unit)}.</strong>
-						Yang berwarna bata sudah terkumpul: {persen(funds.percent)} dari kebutuhan, per {tanggal(funds.collectedAsOf)}.
-						{#if funds.donationCount === 0}
-							Donasi sesudah {tanggal(funds.opening.asOf)} belum tercatat di sini.
-						{:else}
-							Termasuk {angka(funds.donationCount)} donasi yang dicatat sesudah {tanggal(funds.opening.asOf)}.
-						{/if}
-					</p>
-					<a class="tautan-baris" href="#dana">Lihat buku kas</a>
-				</div>
-			</div>
+		<div class="aksi jangan-cetak">
+			<a class="tombol" href="#donasi">Cara berdonasi</a>
+			<a class="laporan" href="/laporan">Laporan dana <span aria-hidden="true">→</span></a>
+			{#if !funds}<a class="laporan" href="#anggaran">Rincian RAB <span aria-hidden="true">↓</span></a>{/if}
+		</div>
+		{#if !funds || funds.target > 0}
+			<div class="model"><DindingBata {funds} /></div>
 		{/if}
-	{:else}
-		<div class="pelat-atas"><p class="lebar gagal">Data dana sedang tidak dapat dimuat. Silakan buka kembali beberapa saat lagi.</p></div>
-	{/if}
+	</div>
 </section>
 
 <style>
-	.pelat-atas, .pelat-bawah { background: var(--putih); }
-	dl { display: grid; gap: 0.9rem 2.5rem; padding-block: 1.3rem 1.4rem; }
-	dt { color: var(--tinta-2); font-size: 0.95rem; }
-	dd { font-weight: 640; font-size: 1.25rem; line-height: 1.25; }
-	.utama dt { color: var(--tinta); font-weight: 600; }
-	.utama dd { color: var(--bata); font-size: min(9.4vw, clamp(2rem, 1.4rem + 2.6vw, 3.2rem)); font-weight: 720; font-stretch: 108%; letter-spacing: -0.02em; line-height: 1.1; }
-	.pelat-bawah { border-bottom: 1px solid var(--garis); }
-	.pelat-bawah .lebar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.2rem 2rem; padding-block: 0.9rem; }
-	.pelat-bawah p { max-width: 48rem; }
-	.gagal { padding-block: 1.6rem; font-weight: 600; }
-	@media (min-width: 26em) { dl { grid-template-columns: 1fr 1fr; } .utama { grid-column: 1 / -1; } }
-	@media (min-width: 56em) { dl { grid-template-columns: 1fr auto auto; align-items: end; } .utama { grid-column: auto; } }
+	.ringkasan { background: var(--putih); border-bottom: 1px solid var(--garis); }
+	.panel { display: grid; align-items: center; gap: 1.2rem 3rem; padding-block: clamp(1.6rem, 4vw, 3.6rem); }
+	.rincian { min-width: 0; }
+	h2 { font-size: clamp(1.45rem, 1.2rem + 1vw, 2.1rem); }
+	dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr)); gap: 0.7rem 1rem; margin-top: 1.1rem; }
+	dt, .gagal { color: var(--tinta-2); }
+	dt, .capaian { font-size: 0.88rem; }
+	dd { font-weight: 650; line-height: 1.35; }
+	.utama { grid-column: 1 / -1; }
+	.utama dd { margin-top: 0.1rem; color: var(--bata); font-size: clamp(1.75rem, 5vw, 2.85rem); font-weight: 710; line-height: 1.08; letter-spacing: -0.04em; overflow-wrap: anywhere; }
+	.capaian { margin-top: 1rem; }
+	.capaian strong { color: var(--bata); }
+	.batang { height: 0.35rem; margin-block: 0.35rem; overflow: hidden; border-radius: 2rem; background: var(--beton-2); }
+	.batang span { display: block; height: 100%; background: var(--bata); }
+	.catatan-kas { margin-top: 0.6rem; color: var(--tinta-2); font-size: 0.83rem; }
+	.gagal { margin-top: 0.45rem; max-width: 40rem; }
+	.aksi { display: flex; align-items: center; flex-wrap: wrap; gap: 0.35rem 1.15rem; }
+	.aksi a { min-height: 2.75rem; }
+	.laporan { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 620; }
+	.laporan span { text-decoration: none; }
+	.model { min-width: 0; }
+	@media (min-width: 52em) {
+		.panel { grid-template-columns: minmax(0, 1fr) auto; }
+		.tersedia { grid-template-columns: minmax(0, 1fr); }
+		.berdinding { grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr); align-content: center; }
+		.berdinding .rincian { align-self: end; }
+		.berdinding .aksi { align-self: start; }
+		.model { grid-column: 2; grid-row: 1 / 3; }
+	}
 </style>

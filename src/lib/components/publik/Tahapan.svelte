@@ -4,89 +4,124 @@
 
 	let { phases, plan, actual, gagal = false }: { phases: Phase[]; plan: string; actual: string; gagal?: boolean } = $props();
 	const total = $derived(Math.max(1, ...phases.map((p) => p.monthEnd)));
-	const lama = (p: Phase) => Math.max(1, p.monthEnd - p.monthStart + 1);
-	/** Kolom yang terlalu sempit untuk tulisan: pakai susunan ke bawah juga di layar lebar. */
-	const sejajar = $derived(phases.length > 0 && phases.every((p) => lama(p) / total >= 1 / 7));
 	const belumMulai = $derived(phases.every((p) => p.status === 'rencana'));
-	const isi = (p: Phase) => (gagal ? 0 : p.status === 'selesai' ? 100 : p.status === 'berjalan' ? Math.min(100, Math.max(0, p.progress)) : 0);
-	const rentang = (p: Phase) => (lama(p) === 1 ? `Bulan ke-${p.monthStart}` : `Bulan ke-${p.monthStart} s.d. ${p.monthEnd}`);
-	/** Admin bisa mengisi tanggal ISO atau kalimat bebas. */
-	const terjadi = $derived(/^\d{4}-\d{2}-\d{2}$/.test(actual) ? tanggal(actual) : actual);
+	const durasi = (p: Phase) => Math.max(1, p.monthEnd - p.monthStart + 1);
+	const rentang = (p: Phase) => p.monthStart === p.monthEnd ? `Bulan ke-${p.monthStart}` : `Bulan ${p.monthStart}–${p.monthEnd}`;
+	const kemajuan = (p: Phase) => p.status === 'berjalan' ? Math.min(100, Math.max(0, p.progress)) : p.status === 'selesai' ? 100 : 0;
+	const formatTanggal = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value) ? tanggal(value) : value;
 </script>
 
+{#snippet ringkasan(p: Phase, index: number)}
+	<span class="identitas"><span class="nomor">Fase {String(index + 1).padStart(2, '0')}</span><strong>{p.title}</strong></span>
+	<span class="jadwal">
+		<span>{rentang(p)}</span>
+		<span class="jalur" aria-hidden="true">
+			<span class="rentang" style:left="{100 * (p.monthStart - 1) / total}%" style:width="{100 * durasi(p) / total}%">
+				{#if !gagal}<span style:width="{kemajuan(p)}%"></span>{/if}
+			</span>
+		</span>
+	</span>
+	{#if !gagal}
+		<span class="status">{statusLabel[p.status]}{#if p.status === 'berjalan'} · {kemajuan(p)}%{/if}</span>
+	{/if}
+{/snippet}
+
 <section class="bagian" id="tahapan">
-	<div class="lebar">
-		<h2>{phases.length ? `${phases.length} fase dalam ±${total} bulan` : 'Tahapan pembangunan'}</h2>
-		{#if terjadi}
-			<p class="pengantar">Peletakan batu pertama: <strong>{terjadi}</strong>.</p>
-		{:else if plan}
-			<p class="pengantar">Rencana peletakan batu pertama dalam proposal: <strong>{plan}</strong>.</p>
-		{/if}
-		{#if phases.length === 0}
-			<p class="kosong">Rincian tahapan sedang tidak dapat dimuat.</p>
-		{:else}
-			{#if gagal}
-				<p class="catatan">Status terbaru setiap fase sedang tidak dapat dimuat.</p>
-			{:else if belumMulai}
-				<p class="catatan">Semua fase masih tercatat sebagai rencana. Kemajuan akan tampil di sini setelah dicatat oleh panitia.</p>
+	<div class="lebar tata">
+		<header>
+			<h2>Tahapan pembangunan</h2>
+			{#if phases.length}
+				<p class="durasi">{phases.length} fase dalam <strong>±{total} bulan</strong> sesuai rencana.</p>
 			{/if}
-			<ol class={{ sejajar }} style:--total={total}>
+			{#if plan || (actual && !gagal)}
+				<dl class="batu">
+					{#if plan}<div><dt>Rencana peletakan batu pertama</dt><dd>{formatTanggal(plan)}</dd></div>{/if}
+					{#if actual && !gagal}<div><dt>Pelaksanaan peletakan batu pertama</dt><dd>{formatTanggal(actual)}</dd></div>{/if}
+				</dl>
+			{/if}
+			{#if gagal}
+				<p class="keterangan">Status terbaru setiap fase sedang tidak dapat dimuat.</p>
+			{:else if phases.length && belumMulai}
+				<p class="keterangan">Semua fase masih tercatat sebagai rencana.</p>
+			{/if}
+		</header>
+		{#if phases.length}
+			<ol aria-label="Jadwal dan kemajuan setiap fase">
 				{#each phases as p, i (p.id)}
-					<li class={gagal ? 'rencana' : p.status} style:--mulai={p.monthStart} style:--lama={lama(p)}>
-						<div class="jalur" aria-hidden="true"><div class="pelat-fase"><span style:width="{isi(p)}%"></span></div></div>
-						<p class="waktu">{rentang(p)}</p>
-						<h3><span>Fase {i + 1}</span> {p.title}</h3>
-						{#if !gagal}
-							<p class="status">
-								{statusLabel[p.status]}{#if p.status === 'berjalan' && p.progress > 0}, {isi(p)}%{/if}
-							</p>
+					{const adaCatatan = $derived(!gagal && (p.startedOn || p.finishedOn || p.note))}
+					<li class={gagal ? '' : p.status}>
+						{#if p.items.length || p.goal || adaCatatan}
+							<details>
+								<summary class="baris">
+									{@render ringkasan(p, i)}
+									<span class="buka" aria-hidden="true"></span>
+								</summary>
+								<div class="rincian">
+									{#if p.items.length}<ul aria-label="Pekerjaan fase ini">{#each p.items as item, n (n)}<li>{item}</li>{/each}</ul>{/if}
+									{#if p.goal}<p><strong>Hasil yang dituju</strong> {p.goal}</p>{/if}
+									{#if adaCatatan}
+										{#if p.startedOn || p.finishedOn}
+											<p class="tanggal">
+												{#if p.startedOn}<span>Mulai <time datetime={p.startedOn}>{tanggal(p.startedOn)}</time></span>{/if}
+												{#if p.finishedOn}<span>Selesai <time datetime={p.finishedOn}>{tanggal(p.finishedOn)}</time></span>{/if}
+											</p>
+										{/if}
+										{#each paragraf(p.note) as c, n (n)}<p>{c}</p>{/each}
+									{/if}
+								</div>
+							</details>
+						{:else}
+							<div class="baris">{@render ringkasan(p, i)}</div>
 						{/if}
-						{#if p.startedOn || p.finishedOn}
-							<p class="kecil redup">
-								{#if p.startedOn}Mulai {tanggal(p.startedOn)}.{/if}
-								{#if p.finishedOn}Selesai {tanggal(p.finishedOn)}.{/if}
-							</p>
-						{/if}
-						<ul>{#each p.items as item, n (n)}<li>{item}</li>{/each}</ul>
-						{#if p.goal}<p class="tujuan"><span>Hasil yang dituju:</span> {p.goal}</p>{/if}
-						{#each paragraf(p.note) as c, n (n)}<p class="kecil ket">{c}</p>{/each}
 					</li>
 				{/each}
 			</ol>
+		{:else}
+			<p class="kosong">{gagal ? 'Rincian tahapan sedang tidak dapat dimuat.' : 'Jadwal pembangunan belum tersedia.'}</p>
 		{/if}
 	</div>
 </section>
 
 <style>
-	.catatan { margin-top: 1.4rem; }
-	ol { margin-top: 2.4rem; display: grid; gap: 2.4rem; }
-	/* Ponsel: setiap fase membawa garis waktunya sendiri, dengan pelat di posisi bulannya. */
-	.jalur { background: var(--beton-2); border-bottom: 1px solid var(--garis); }
-	.pelat-fase { height: 1.1rem; margin-left: calc((var(--mulai) - 1) / var(--total) * 100%); width: calc(var(--lama) / var(--total) * 100%); background: var(--putih); border: 2px solid var(--roster); }
-	.pelat-fase span { display: block; height: 100%; background: var(--bata); }
-	.selesai .pelat-fase { border-color: var(--rambat); }
-	.selesai .pelat-fase span { background: var(--rambat); }
-	.waktu { margin-top: 0.6rem; color: var(--tinta-2); font-size: 0.92rem; }
-	h3 { margin-top: 0.3rem; font-size: 1.4rem; }
-	h3 span { display: block; font-size: 1rem; font-weight: 600; font-stretch: 100%; color: var(--tinta-2); letter-spacing: 0; margin-bottom: 0.15rem; }
-	.status { margin-top: 0.35rem; font-weight: 650; }
+	.tata { display: grid; align-items: start; gap: 1.75rem clamp(2rem, 5vw, 5rem); }
+	.durasi { margin-top: 0.8rem; color: var(--tinta-2); }
+	.durasi strong { color: var(--tinta); font-weight: 650; }
+	.batu { border-left: 3px solid var(--bata); padding-left: 0.85rem; margin-top: 1.35rem; }
+	.batu div + div { margin-top: 0.6rem; }
+	dt, .keterangan { color: var(--tinta-2); font-size: 0.85rem; }
+	dd { font-size: 0.95rem; font-weight: 620; }
+	.keterangan { margin-top: 1.1rem; }
+	ol { background: var(--putih); border: 1px solid var(--garis); border-top: 3px solid var(--roster); min-width: 0; }
+	ol > li + li { border-top: 1px solid var(--garis); }
+	.baris { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'judul buka' 'jadwal status'; align-items: center; gap: 0.6rem 1rem; padding: 1rem; }
+	summary { list-style: none; cursor: pointer; }
+	summary::-webkit-details-marker { display: none; }
+	summary:hover, details[open] summary { background: #f8f8f5; }
+	.identitas { grid-area: judul; display: grid; gap: 0.15rem; }
+	.nomor { font-size: 0.72rem; font-weight: 650; color: var(--tinta-2); text-transform: uppercase; letter-spacing: 0.08em; }
+	.identitas strong { font-size: 1.08rem; line-height: 1.25; }
+	.jadwal { grid-area: jadwal; display: grid; gap: 0.3rem; font-size: 0.8rem; color: var(--tinta-2); }
+	.jalur { display: block; height: 0.45rem; position: relative; background: var(--beton-2); }
+	.rentang { position: absolute; top: 0; height: 100%; background: #797f84; }
+	.rentang > span { display: block; height: 100%; background: var(--bata); }
+	.status { grid-area: status; display: inline-flex; align-items: center; gap: 0.4rem; justify-self: start; font-size: 0.78rem; font-weight: 620; }
+	.status::before { content: ''; flex: none; width: 0.47rem; height: 0.47rem; border-radius: 50%; border: 1.5px solid currentColor; }
 	.berjalan .status { color: var(--bata); }
 	.selesai .status { color: var(--rambat); }
-	li ul { margin-top: 0.8rem; }
-	li li { padding: 0.35rem 0; border-top: 1px solid var(--garis); line-height: 1.4; }
-	.tujuan { margin-top: 0.3rem; padding-top: 0.6rem; border-top: 1px solid var(--garis); }
-	.tujuan span { display: block; color: var(--tinta-2); font-size: 0.92rem; }
-	.ket { margin-top: 0.6rem; }
+	.berjalan .status::before, .selesai .status::before { background: currentColor; }
+	.selesai .rentang > span { background: var(--rambat); }
+	.buka { grid-area: buka; width: 1.45rem; height: 1.45rem; display: grid; place-items: center; justify-self: end; border: 1px solid var(--garis); border-radius: 50%; }
+	.buka::after { content: ''; width: 0.42rem; height: 0.42rem; box-sizing: content-box; border: solid var(--tinta-2); border-width: 0 1.5px 1.5px 0; transform: translateY(-15%) rotate(45deg); }
+	details[open] .buka::after { transform: translateY(15%) rotate(225deg); }
+	.rincian { padding: 0.9rem 1rem 1.2rem; display: grid; gap: 0.65rem; font-size: 0.9rem; }
+	.rincian strong { display: block; }
+	.rincian ul { list-style: disc; padding-left: 1.2rem; }
+	.rincian li::marker { color: var(--bata); }
+	.tanggal { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; font-weight: 600; }
 
-	@media (min-width: 40em) { ol:not(.sejajar) { grid-template-columns: 1fr 1fr; column-gap: 2.5rem; } }
-	@media (min-width: 40em) and (max-width: 61.99em) { ol { grid-template-columns: 1fr 1fr; column-gap: 2.5rem; } }
-	@media (min-width: 62em) {
-		.sejajar { grid-template-columns: repeat(var(--total), minmax(0, 1fr)); gap: 2.5rem 0; }
-		.sejajar > li { grid-column: var(--mulai) / span var(--lama); }
-		.sejajar > li > :not(.jalur) { margin-right: 1.4rem; }
-		.sejajar h3 { font-size: 1.3rem; }
-		.sejajar .jalur { background: none; border: 0; }
-		.sejajar .pelat-fase { margin-left: 0; width: 100%; height: 1.6rem; }
-		.sejajar > li + li .pelat-fase { border-left: 0; }
+	@media (min-width: 46em) {
+		.baris { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1.05fr) 1.45rem; grid-template-areas: 'judul jadwal status buka'; padding: 1.05rem 1.25rem; }
+		.rincian { padding-inline: 1.25rem; }
 	}
+	@media (min-width: 65em) { .tata { grid-template-columns: minmax(14rem, 0.85fr) minmax(0, 2fr); } }
 </style>
