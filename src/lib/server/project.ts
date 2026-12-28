@@ -172,7 +172,7 @@ const updateTrace = (u: UpdateInput): UpdateInput => ({
 });
 const checkPhase = async (tx: TransactionSql, id: number | null) => {
 	if (id !== null && !(await tx`select 1 from phases where id = ${id} for key share`).length)
-		throw new Refusal(400, NOT_SAVED, { phaseId: 'Fase ini tidak ada. Pilih yang lain.' });
+		throw new Refusal(400, NOT_SAVED, { phaseId: 'Tahap ini tidak ada. Pilih yang lain.' });
 };
 const updateRow = (input: UpdateInput, admin: string) => ({
 	title: input.title, body: input.body, date: input.date, phase_id: input.phaseId, published: input.published, updated_by: admin
@@ -306,14 +306,16 @@ const storeDonation = (
 		const bankChanges = (Object.keys(BANK_FIELDS) as (keyof typeof BANK_FIELDS)[])
 			.filter((k) => before[k] !== after[k])
 			.map((k) => BANK_FIELDS[k]);
-		if (JSON.stringify(before.opening) !== JSON.stringify(after.opening))
+		// jsonb tidak menjaga urutan kunci, jadi bandingkan isinya satu per satu.
+		if ((['amount', 'asOf', 'source'] as const).some((k) => before.opening[k] !== after.opening[k]))
 			await log(tx, admin, 'Mengubah saldo awal', 'Saldo awal', before.opening, after.opening);
 		await log(tx, admin, action, 'Rekening dan donasi', masked(before), { ...masked(after), ...(bankChanges.length && { berubah: bankChanges }) });
 		return { before, after, bankChanges };
 	});
 
 /**
- * Centang verifikasi hanya berlaku untuk kiriman ini: tanpa centang, rekening disimpan sebagai belum diverifikasi.
+ * Bila bank, nama, atau nomor berubah, rekening selalu disimpan sebagai belum diverifikasi walau dicentang: server tidak bisa
+ * membedakan centang baru dari centang lama. Admin mencocokkan nomor yang tersimpan, lalu mencentang dalam kiriman kedua.
  * Tanggal saldo awal tidak boleh melewati donasi yang sudah tercatat, agar tidak terhitung dua kali.
  */
 export const saveDonationSettings = (sql: Sql, admin: string, version: number, input: DonationSettingsInput) =>
@@ -324,7 +326,8 @@ export const saveDonationSettings = (sql: Sql, admin: string, version: number, i
 			throw new Refusal(400, NOT_SAVED, {
 				openingAsOf: `Sudah ada donasi tercatat pada ${tanggal(first)}. Tanggal saldo awal harus sebelum tanggal itu.`
 			});
-		return { ...input, qrisMediaId: before.qrisMediaId };
+		const changed = (['bank', 'accountName', 'accountNumber'] as const).some((k) => before[k] !== input[k]);
+		return { ...input, qrisMediaId: before.qrisMediaId, accountVerified: input.accountVerified && !changed };
 	});
 
 /** image null = menghapus QRIS. Gambar lama ikut dihapus. */
@@ -377,7 +380,7 @@ export const dashboard = (sql: Sql): Promise<{ funds: FundSummary; todo: Todo[];
 			],
 			[
 				phases.every((p) => p.status === 'rencana'),
-				{ key: 'fase', text: 'Perbarui status pembangunan. Semua fase masih berstatus Rencana.', href: '/admin/pembangunan' }
+				{ key: 'fase', text: 'Perbarui status pembangunan. Semua tahap masih berstatus Rencana.', href: '/admin/pembangunan' }
 			],
 			[
 				!content.groundbreakingActual,

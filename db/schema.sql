@@ -1,4 +1,6 @@
 -- Aman dijalankan berulang kali. Uang selalu bigint rupiah; tanggal transaksi selalu date (WIB).
+-- Setelah dipakai di Production: "create table if not exists" tidak mengubah tabel yang sudah ada.
+-- Untuk kolom baru, ubah create table di bawah DAN tambahkan "alter table ... add column if not exists ..." di akhir berkas.
 create table if not exists settings (
 	key text primary key check (key in ('konten', 'donasi')),
 	data jsonb not null,

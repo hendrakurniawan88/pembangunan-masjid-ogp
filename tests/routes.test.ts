@@ -191,7 +191,7 @@ describe('tindakan admin', () => {
 		const load = async () => (await (await route(path)).load!(event())) as { version: number; qrisPreview: string | null; donation: { accountVerified: boolean } };
 		const body = { bank: 'Bank Uji', accountName: 'UJI', accountNumber: '1234567890', openingAmount: '62.796.802', openingAsOf: '2026-01-09', openingSource: 'Uji' };
 		const saved = await act(path, 'simpan', form({ ...body, version: '1' }));
-		expect(saved).toMatchObject({ saved: true, message: expect.stringContaining('disembunyikan') });
+		expect(saved).toMatchObject({ saved: true, message: expect.stringContaining('belum tampil') });
 		expect(mails).toEqual([[[A], A, ['nama bank', 'nama pemilik rekening', 'nomor rekening'], 'kosong', 'berakhiran 7890']]);
 		app.mailer = null;
 		const png = new Uint8Array(await sharp({ create: { width: 20, height: 20, channels: 3, background: '#888' } }).png().toBuffer());

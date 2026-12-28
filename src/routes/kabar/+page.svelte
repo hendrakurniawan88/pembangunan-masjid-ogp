@@ -9,7 +9,7 @@
 	const foto = $derived(data.updates.rows.find((u) => u.photo)?.photo ?? null);
 </script>
 
-<Meta path="/kabar" title="Kabar pembangunan, Masjid MAAR 3" description="Catatan dan foto kemajuan pembangunan Masjid MAAR 3 di Orchid Green Park." photo={foto} />
+<Meta path="/kabar" title="Kabar pembangunan, Masjid MAAR 3" description="Kabar dari panitia tentang rencana pembangunan Masjid MAAR 3 di Orchid Green Park." photo={foto} />
 
 <Kerangka>
 	<div class="bagian lebar">

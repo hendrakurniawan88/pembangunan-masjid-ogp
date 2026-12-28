@@ -6,6 +6,8 @@ export const SESSION_DAYS = 7;
 const MAX_ATTEMPTS = 5;
 const PER_HOUR = 5;
 const PER_DAY = 10;
+/** Batas per email dari semua alamat IP. Lebih longgar, supaya orang lain tidak mudah menghalangi admin meminta kode. */
+const PER_EMAIL_DAY = 30;
 const PER_IP_HOUR = 20;
 const COOLDOWN_SECONDS = 60;
 
@@ -41,14 +43,15 @@ export function createAuth({ sql, secret, admins, send }: Options) {
 				await tx`select pg_advisory_xact_lock(hashtextextended(${emailHash}, 0))`;
 				await tx`delete from login_codes where created_at < now() - interval '1 day'`;
 				await tx`delete from sessions where expires_at < now()`;
-				const [n] = await tx<{ soon: number; hour: number; day: number; ip: number }[]>`
+				const [n] = await tx<{ soon: number; hour: number; day: number; email: number; ip: number }[]>`
 					select
-						count(*) filter (where email_hash = ${emailHash} and created_at > now() - ${COOLDOWN_SECONDS} * interval '1 second')::int as soon,
-						count(*) filter (where email_hash = ${emailHash} and created_at > now() - interval '1 hour')::int as hour,
-						count(*) filter (where email_hash = ${emailHash})::int as day,
+						count(*) filter (where email_hash = ${emailHash} and ip_hash = ${ipHash} and created_at > now() - ${COOLDOWN_SECONDS} * interval '1 second')::int as soon,
+						count(*) filter (where email_hash = ${emailHash} and ip_hash = ${ipHash} and created_at > now() - interval '1 hour')::int as hour,
+						count(*) filter (where email_hash = ${emailHash} and ip_hash = ${ipHash})::int as day,
+						count(*) filter (where email_hash = ${emailHash})::int as email,
 						count(*) filter (where ip_hash = ${ipHash} and created_at > now() - interval '1 hour')::int as ip
 					from login_codes where email_hash = ${emailHash} or ip_hash = ${ipHash}`;
-				if (n.soon > 0 || n.hour >= PER_HOUR || n.day >= PER_DAY || n.ip >= PER_IP_HOUR) return false;
+				if (n.soon > 0 || n.hour >= PER_HOUR || n.day >= PER_DAY || n.email >= PER_EMAIL_DAY || n.ip >= PER_IP_HOUR) return false;
 				await tx`insert into login_codes ${tx({
 					id,
 					email: known ? email : null,

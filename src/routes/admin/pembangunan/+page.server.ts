@@ -12,7 +12,7 @@ export const actions = {
 		const id = rowId(form);
 		return attempt(async () => {
 			await savePhase(sql, email, existingId(id), parseVersion(form), need(parsePhase(form)));
-			return 'Fase disimpan. Halaman warga menyesuaikan dalam sekitar 1 menit.';
+			return 'Tahap disimpan. Halaman warga menyesuaikan dalam sekitar 1 menit.';
 		}, { id });
 	}
 };

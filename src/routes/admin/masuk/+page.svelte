@@ -23,7 +23,7 @@
 	<h1>Masuk admin</h1>
 	{#if pesan}{#key form}<p class="pesan salah" id="pesan-masuk" role="alert" tabindex="-1" {@attach fokus}>{pesan}</p>{/key}{/if}
 	{#if !data.ready}
-		<p class="pesan">Login admin belum disiapkan di server. Lihat bagian “Menyiapkan admin” di README.</p>
+		<p class="pesan">Login admin belum disiapkan di server. Lihat README, bagian Environment Variables.</p>
 	{:else if data.waiting}
 		<p>Bila email Anda terdaftar sebagai admin, kode 6 angka sudah dikirim. Kode berlaku 10 menit. Belum masuk? Periksa folder Spam.</p>
 		<form class="susun" method="POST" action="?/periksa" {@attach tunggu}>

@@ -2,10 +2,11 @@
 	import type { Snippet } from 'svelte';
 	import { NAMA } from './Meta.svelte';
 
-	let { beranda = false, notice = '', children }: { beranda?: boolean; notice?: string; children: Snippet } = $props();
+	/** tanpa: id bagian yang sedang tidak tampil, supaya menunya tidak menuju ke mana-mana. */
+	let { beranda = false, notice = '', tanpa = [], children }: { beranda?: boolean; notice?: string; tanpa?: string[]; children: Snippet } = $props();
 
 	const awal = $derived(beranda ? '' : '/');
-	const menu = [
+	const semua = [
 		{ id: 'kebutuhan', label: 'Kebutuhan' },
 		{ id: 'desain', label: 'Desain' },
 		{ id: 'tahapan', label: 'Tahapan' },
@@ -16,6 +17,7 @@
 		{ id: 'tanya', label: 'Tanya jawab' },
 		{ id: 'lokasi', label: 'Lokasi' }
 	];
+	const menu = $derived(semua.filter((m) => !tanpa.includes(m.id)));
 
 	let terbuka = $state(false);
 	let kotak: HTMLDetailsElement | undefined = $state();
@@ -43,7 +45,7 @@
 			<span>{NAMA}</span>
 		</a>
 		<nav aria-label="Menu utama">
-			{#each menu.slice(0, 8) as m (m.id)}<a href="{awal}#{m.id}">{m.label}</a>{/each}
+			{#each menu.filter((m) => m.id !== 'lokasi') as m (m.id)}<a href="{awal}#{m.id}">{m.label}</a>{/each}
 		</nav>
 		<a class="tombol" href="{awal}#donasi">Donasi</a>
 	</div>

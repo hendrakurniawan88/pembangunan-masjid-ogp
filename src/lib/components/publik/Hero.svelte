@@ -27,7 +27,7 @@
 			<h1>{title}</h1>
 			<p>{lead}</p>
 			<div class="aksi">
-				<a class="tombol" href="#donasi">Donasi sekarang</a>
+				<a class="tombol utama" href="#donasi">Donasi sekarang</a>
 				<a class="tombol garis" href="#tahapan">Lihat rencana pembangunan</a>
 			</div>
 		</div>
@@ -44,6 +44,8 @@
 	.teks p { margin-top: 1rem; max-width: 46rem; color: #e6e9e8; font-size: 1.08em; }
 	.aksi { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.6rem; }
 	.aksi .tombol { flex: 1 1 14rem; max-width: 24rem; }
+	/* Bilah bawah di ponsel sudah memuat tombol yang sama. */
+	.aksi .utama { display: none; }
 	.aksi .garis { color: #fff; }
 	.aksi .garis:hover { background: rgb(255 255 255 / 0.14); color: #fff; }
 
@@ -59,5 +61,6 @@
 		.teks { width: 62%; margin-left: auto; padding-block: clamp(1.5rem, 2.8vw, 3.5rem) 25vw; }
 		h1 { font-size: clamp(2rem, 3.5vw, 2.9rem); }
 		.aksi .tombol { flex: none; }
+		.aksi .utama { display: inline-flex; }
 	}
 </style>

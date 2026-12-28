@@ -24,14 +24,14 @@ export async function fundSummary(tx: ISql): Promise<FundSummary> {
 				select coalesce(sum(amount), 0)::bigint as spent, max(spent_on) as last from expenses where voided_at is null
 			), s as (
 				select o.*, t.target, d.donated, d.n, e.spent, o.amount + d.donated as collected,
-					greatest(o.as_of, d.last, e.last) as latest
+					greatest(o.as_of, d.last) as collected_latest, greatest(o.as_of, d.last, e.last) as latest
 				from o, t, d, e
 			)
 			select target, amount as "openingAmount", as_of as "openingAsOf", donated, n as "donationCount", collected, spent,
 				collected - spent as balance,
 				greatest(0, target - collected) as shortfall,
 				case when target = 0 then 0 else least(1000, collected * 1000 / target)::float8 / 10 end as percent,
-				latest as "asOf"
+				collected_latest as "collectedAsOf", latest as "asOf"
 			from s`,
 		tx<FundSummary['monthly']>`
 			select to_char(date, 'YYYY-MM') as month, sum(masuk)::bigint as "in", sum(keluar)::bigint as "out"
@@ -114,10 +114,10 @@ export const exportDonations = (sql: Sql, filter: DonationFilter) =>
 		order by d.received_on desc, d.created_at desc, d.id`;
 
 const moneyLabel = (amount: number, date: string) => `${rupiah(amount)}, ${tanggal(date)}`;
-/** Isi donasi untuk riwayat: donatur hanya lewat id, supaya data orang tidak tersalin. */
+/** Isi donasi untuk riwayat: donatur hanya lewat id dan catatan tidak disalin, supaya data orang tidak tertinggal di riwayat. */
 const donationTrace = (d: Donation) => ({
 	receivedOn: d.receivedOn, amount: d.amount, channel: d.channel, donorId: d.donorId, hideName: d.hideName,
-	packageId: d.packageId, reference: d.reference, note: d.note
+	packageId: d.packageId, reference: d.reference, note: d.note ? '(ada isinya)' : ''
 });
 
 const alreadyStored = () =>
@@ -163,7 +163,7 @@ export const saveDonation = (sql: Sql, admin: string, id: string, version: numbe
 		else await tx`insert into donations ${tx({ id, ...row })}`;
 		const { newDonorName: _, ...after } = input;
 		await log(tx, admin, before ? 'Mengubah donasi' : 'Mencatat donasi', moneyLabel(input.amount, input.receivedOn),
-			before ? donationTrace(before) : null, { id, ...after, donorId });
+			before ? donationTrace(before) : null, { id, ...after, donorId, note: !input.note ? '' : before?.note && before.note !== input.note ? '(diubah)' : '(ada isinya)' });
 	});
 
 /* ---------- Batal dan pulih ---------- */
@@ -208,8 +208,7 @@ export const listDonors = (sql: Sql, cari: string, page: number): Promise<Paged<
 	snapshot(sql, async (tx) => {
 		const where = tx`${
 			cari
-				? tx`where n.name ilike ${contains(cari)} or n.public_name ilike ${contains(cari)}
-					or n.phone ilike ${contains(cari)} or n.email ilike ${contains(cari)}`
+				? tx`where n.name ilike ${contains(cari)} or n.public_name ilike ${contains(cari)}`
 				: tx``
 		}`;
 		const [{ total }] = await tx<{ total: number }[]>`select count(*) as total from donors n ${where}`;
@@ -227,8 +226,10 @@ export const getDonor = (sql: Sql, id: string): Promise<{ donor: Donor; donation
 		return { donor, donations: [...donations] };
 	});
 
-export const donorOptions = async (sql: ISql): Promise<{ id: string; name: string }[]> => [
-	...(await sql<{ id: string; name: string }[]>`select id, name from donors order by lower(name), id`)
+export const donorOptions = async (sql: ISql): Promise<{ id: string; name: string; publicLabel: string }[]> => [
+	...(await sql<{ id: string; name: string; publicLabel: string }[]>`
+		select id, name, case when consent_public then coalesce(nullif(public_name, ''), name) else 'Hamba Allah' end as "publicLabel"
+		from donors order by lower(name), id`)
 ];
 
 const donorRow = (d: DonorInput) => ({

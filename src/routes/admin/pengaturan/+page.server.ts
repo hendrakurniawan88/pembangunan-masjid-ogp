@@ -17,7 +17,7 @@ const verifiedBox = (form: FormData) => form.get('accountVerified') === 'on';
 async function describe({ before, after, bankChanges }: DonationSaved, emails: string[], by: string): Promise<string> {
 	const notes = ['Pengaturan donasi disimpan.'];
 	if (!after.accountVerified && (after.accountNumber || after.qrisMediaId))
-		notes.push('Nomor rekening dan QRIS disembunyikan dari halaman warga sampai Anda mencocokkannya dengan buku rekening dan mencentang verifikasi.');
+		notes.push('Nomor rekening dan QRIS belum tampil di halaman warga. Cocokkan nomor yang tersimpan dengan buku rekening, centang verifikasi, lalu simpan sekali lagi.');
 	if (bankChanges.length) {
 		const sent = await mailer
 			?.sendBankChanged(emails, by, bankChanges, lastFour(before.accountNumber), lastFour(after.accountNumber))

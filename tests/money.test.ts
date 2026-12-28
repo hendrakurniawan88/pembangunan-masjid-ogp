@@ -53,7 +53,7 @@ describe('data awal', () => {
 	it('jumlah RAB dan kekurangan sesuai proposal, tanpa donasi atau pengeluaran', async () => {
 		expect(await funds()).toEqual({
 			target: TARGET, opening: { amount: OPENING, asOf: '2026-01-09' }, donated: 0, donationCount: 0, collected: OPENING, spent: 0,
-			balance: OPENING, shortfall: 2_317_203_198, percent: 2.6, asOf: '2026-01-09', monthly: [], byChannel: []
+			balance: OPENING, shortfall: 2_317_203_198, percent: 2.6, collectedAsOf: '2026-01-09', asOf: '2026-01-09', monthly: [], byChannel: []
 		});
 		const site = await getSite(sql);
 		expect(site.content).toEqual(defaultContent);
@@ -89,6 +89,12 @@ describe('jumlah dana', () => {
 		expect(await funds()).toMatchObject({ donated: 5_000_000, donationCount: 1, asOf: '2026-03-05' });
 		await money.restoreDonation(sql, A, id, 2);
 		expect(await funds()).toMatchObject({ donated: 7_000_000, donationCount: 2 });
+	});
+	it('pengeluaran tidak memajukan tanggal dana terkumpul', async () => {
+		await spend({ spentOn: '2026-12-01' });
+		expect(await funds()).toMatchObject({ collected: OPENING, collectedAsOf: '2026-01-09', asOf: '2026-12-01' });
+		await give({ receivedOn: '2026-02-10' });
+		expect(await funds()).toMatchObject({ collectedAsOf: '2026-02-10', asOf: '2026-12-01' });
 	});
 	it('nominal terbesar tetap tepat, dan kekurangan serta persen tidak melewati batas', async () => {
 		await give({ amount: 999_999_999_999 });
@@ -249,6 +255,16 @@ describe('donatur', () => {
 		await give({ donorId: id, hideName: true, receivedOn: '2026-02-11' });
 		expect(await labels()).toEqual(['Hamba Allah', 'Keluarga Uji']);
 	});
+	it('formulir donasi menunjukkan nama yang benar-benar akan tampil', async () => {
+		const label = async (over: Parameters<typeof donor>[0]) => {
+			const id = randomUUID();
+			await money.saveDonor(sql, A, id, null, donor(over));
+			return (await money.donorOptions(sql)).find((d) => d.id === id)?.publicLabel;
+		};
+		expect(await label({ name: 'Donatur Uji Satu' })).toBe('Hamba Allah');
+		expect(await label({ name: 'Donatur Uji Dua', consentPublic: true })).toBe('Donatur Uji Dua');
+		expect(await label({ name: 'Donatur Uji Tiga', consentPublic: true, publicName: 'Keluarga Uji' })).toBe('Keluarga Uji');
+	});
 	it('riwayat tidak menyalin kontak, hanya nama kolom yang berubah', async () => {
 		const id = randomUUID();
 		await money.saveDonor(sql, A, id, null, donor({ phone: '0800-000-0000', email: 'uji@contoh.test', address: 'Alamat Uji', note: 'Catatan Uji' }));
@@ -257,6 +273,18 @@ describe('donatur', () => {
 		for (const secret of ['0800', 'uji@contoh.test', 'Alamat Uji', 'Catatan Uji']) expect(history).not.toContain(secret);
 		const [h] = await sql`select after from history order by id desc limit 1`;
 		expect(h.after.berubah).toEqual(['phone']);
+	});
+	it('riwayat donasi hanya mencatat bahwa catatan ada atau diubah, bukan isinya', async () => {
+		const id = await give({ note: 'Rahasia satu' });
+		await money.saveDonation(sql, A, id, 1, donation({ note: 'Rahasia dua' }));
+		const log = await sql<{ note: string }[]>`select after->>'note' as note from history where after ? 'note' order by id`;
+		expect(log.map((r) => r.note)).toEqual(['(ada isinya)', '(diubah)']);
+		expect(JSON.stringify(await sql`select before, after from history`)).not.toContain('Rahasia');
+	});
+	it('pencarian donatur hanya lewat nama', async () => {
+		await money.saveDonor(sql, A, randomUUID(), null, donor({ phone: '0800-000-0000', email: 'uji@contoh.test' }));
+		const count = async (cari: string) => (await money.listDonors(sql, cari, 1)).rows.length;
+		expect(await Promise.all(['uji satu', '0800', 'contoh.test'].map(count))).toEqual([1, 0, 0]);
 	});
 	it('menghapus donatur menghilangkan datanya tanpa mengubah jumlah', async () => {
 		const id = randomUUID();

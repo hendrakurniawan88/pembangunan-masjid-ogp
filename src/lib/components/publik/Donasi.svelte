@@ -30,7 +30,7 @@
 		<div class="blok">
 			<h3>Kitabisa</h3>
 			<ul class="tautan">
-				{#each donation.kitabisa as k (k.url)}<li><a class={["tombol", { garis: donation.accountNumber }]} href={k.url} target="_blank" rel="noopener noreferrer">{k.label}</a></li>{/each}
+				{#each donation.kitabisa as k, i (i)}<li><a class={["tombol", { garis: donation.accountNumber }]} href={k.url} target="_blank" rel="noopener noreferrer">{k.label}</a></li>{/each}
 			</ul>
 			<p class="kecil redup">Tombol membuka halaman Kitabisa.</p>
 		</div>
@@ -60,7 +60,7 @@
 					<p class="kecil redup">Bila nama yang muncul berbeda, jangan lanjutkan transfer. Percayai hanya nomor yang tercantum di halaman ini.</p>
 				{:else}
 					<p>
-						{gagal ? 'Nomor rekening sedang tidak dapat dimuat.' : 'Nomor rekening sedang diverifikasi oleh bendahara.'}
+						{gagal ? 'Nomor rekening sedang tidak dapat dimuat.' : 'Nomor rekening belum ditampilkan di halaman ini.'}
 						{#if donation.kitabisa.length && kontak.length}Untuk saat ini, silakan berdonasi lewat Kitabisa atau tanyakan kepada panitia.
 						{:else if donation.kitabisa.length}Untuk saat ini, silakan berdonasi lewat Kitabisa atau tanyakan langsung kepada panitia di masjid.
 						{:else if kontak.length}Untuk saat ini, silakan tanyakan kepada panitia lewat WhatsApp.

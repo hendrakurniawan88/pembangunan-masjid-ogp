@@ -17,10 +17,10 @@
 </div>
 
 <section class="kartu dana" aria-labelledby="judul-dana">
-	<header><h2 id="judul-dana">Dana pembangunan</h2><p>Per {tanggal(f.asOf)}</p></header>
+	<header><h2 id="judul-dana">Dana pembangunan</h2><p>Catatan terakhir {tanggal(f.asOf)}</p></header>
 	<dl>
 		<div class="utama"><dt>Saldo</dt><dd>{rupiah(f.balance)}</dd></div>
-		<div><dt>Terkumpul</dt><dd class="masuk">{rupiah(f.collected)}</dd></div>
+		<div><dt>Terkumpul per {tanggal(f.collectedAsOf)}</dt><dd class="masuk">{rupiah(f.collected)}</dd></div>
 		<div><dt>Terpakai</dt><dd class="keluar">{rupiah(f.spent)}</dd></div>
 		<div><dt>Kekurangan</dt><dd>{rupiah(f.shortfall)}</dd></div>
 	</dl>

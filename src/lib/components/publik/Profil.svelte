@@ -18,9 +18,9 @@
 			{/if}
 		</div>
 	</div>
-	<figure>
-		<img src="/foto/masjid-sekarang-1200.webp" srcset="/foto/masjid-sekarang-640.webp 640w, /foto/masjid-sekarang-1200.webp 1200w" sizes="100vw" width="1200" height="574" loading="lazy" alt="Masjid MAAR 3 satu lantai beratap genteng merah dengan kubah kecil, di tepi lapangan" />
-		<figcaption class="lebar kecil redup">Bangunan Masjid MAAR 3 satu lantai, dilihat dari lapangan.</figcaption>
+	<figure class="lebar">
+		<img src="/foto/masjid-sekarang-1130.webp" srcset="/foto/masjid-sekarang-640.webp 640w, /foto/masjid-sekarang-1130.webp 1130w" sizes="(min-width: 76em) 72rem, 94vw" width="1130" height="680" loading="lazy" alt="Masjid MAAR 3 satu lantai beratap genteng merah dengan kubah kecil, di tepi lapangan" />
+		<figcaption class="kecil redup">Bangunan Masjid MAAR 3 satu lantai, dilihat dari lapangan.</figcaption>
 	</figure>
 	<div class="lebar tata">
 		{#if content.goals.length}
@@ -47,7 +47,7 @@
 	li, dl > div { padding: 0.7rem 0; border-top: 1px solid var(--garis); line-height: 1.5; }
 	dt { font-weight: 650; }
 	figure { margin-block: clamp(2.5rem, 5vw, 4.5rem); }
-	figure img { width: 100%; max-height: 34rem; object-fit: cover; object-position: 50% 60%; }
+	figure img { width: 100%; }
 	figcaption { padding-top: 0.6rem; }
 	@media (min-width: 62em) { .tata { grid-template-columns: 1.25fr 1fr; } }
 </style>

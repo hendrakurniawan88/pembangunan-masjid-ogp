@@ -19,7 +19,7 @@
 <form class="saring" method="GET" role="search">
 	<div class="isian cari">
 		<label for="cari">Cari</label>
-		<input id="cari" name="cari" type="search" value={data.cari} placeholder="Nama, nomor, atau email" />
+		<input id="cari" name="cari" type="search" value={data.cari} placeholder="Nama donatur" />
 	</div>
 	<button class="tombol garis">Tampilkan</button>
 </form>

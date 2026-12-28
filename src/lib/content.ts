@@ -68,7 +68,7 @@ Masjid dikelola secara mandiri oleh masyarakat melalui Dewan Kemakmuran Masjid (
 	faq: [
 		{ q: 'Mengapa masjid perlu direnovasi total?', a: 'Ruang utama bersama serambi utara dan selatan saat ini menampung ±160 jamaah. Saat Shalat Jumat, Tarawih, dan Hari Besar Islam, sebagian jamaah harus shalat di luar. Bangunan baru dua lantai beserta serambi direncanakan menampung ±500 jamaah.' },
 		{ q: 'Berapa lama pembangunannya?', a: 'Rencananya ±24 bulan dalam empat fase: struktur, atap, finishing, lalu perabot dan sarana ibadah.' },
-		{ q: 'Berapa dana yang dibutuhkan?', a: 'Total Rencana Anggaran Biaya (RAB) dalam proposal adalah Rp2.380.000.000. Rinciannya dapat dilihat di bagian Anggaran.' },
+		{ q: 'Berapa dana yang dibutuhkan?', a: 'Jumlahnya mengikuti Rencana Anggaran Biaya (RAB). Total dan rinciannya dapat dilihat di bagian Anggaran.' },
 		{ q: 'Apakah harus berdonasi sesuai paket?', a: 'Tidak. Paket bersifat opsional. Bapak/Ibu dapat memilih paket sesuai kemampuan dan niat, atau berdonasi dengan jumlah berapa pun.' },
 		{ q: 'Bagaimana saya tahu donasi saya sudah diterima?', a: 'Panitia mencatat setiap donasi yang diterima ke buku kas di halaman ini. Donasi tampil sebagai “Hamba Allah”, kecuali donatur mengizinkan namanya ditampilkan.' },
 		{ q: 'Apakah status wakaf masjid berubah?', a: 'Tidak. Renovasi dilakukan tanpa mengubah peruntukan wakaf dan fungsi masjid.' }

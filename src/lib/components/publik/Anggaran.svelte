@@ -12,7 +12,7 @@
 		<div class="pembuka">
 			<h2>Rencana anggaran biaya</h2>
 			{#if budget.length}
-				<p class="pengantar">Setiap pekerjaan dan biayanya, sesuai RAB dalam proposal. Buka kelompok untuk melihat rinciannya.</p>
+				<p class="pengantar">Setiap pekerjaan dan biayanya menurut RAB. Buka kelompok untuk melihat rinciannya.</p>
 				<p class="total"><span>Total kebutuhan</span> <strong class="angka">{rupiah(total)}</strong></p>
 			{/if}
 		</div>

@@ -6,3 +6,10 @@ coverage
 !.env.example
 .DS_Store
 .vercel
+# Data donatur dan dokumen sumber tidak boleh masuk repo publik.
+*.csv
+*.dump
+*.sql.gz
+*.sql
+!db/schema.sql
+*.pdf

@@ -26,12 +26,8 @@
 	let ketikan = $state(untrack(salin));
 	const digit = (s: string) => s.replace(/\D/g, '');
 	const rekeningBerubah = $derived(ketikan.bank !== d.bank || ketikan.pemilik !== d.accountName || digit(ketikan.nomor) !== d.accountNumber);
-	let dilepas = $state(false);
-	/** Data rekening yang diketik ulang harus dicocokkan lagi, jadi centangnya dilepas. */
-	function rekeningDiketik() {
-		if (ketikan.sah) dilepas = true;
-		ketikan.sah = false;
-	}
+	/** Rekening yang berubah disimpan dulu, baru dicocokkan dan dicentang; server memberlakukan aturan yang sama. */
+	function rekeningDiketik() { ketikan.sah = false; }
 	/** Simpan QRIS juga dapat mengubah status verifikasi; samakan tanpa menimpa isian lain yang belum disimpan. */
 	$effect(() => {
 		void data.version;
@@ -59,7 +55,7 @@
 	<div class="kepala"><h1>Rekening & kontak</h1></div>
 	<Pesan {form} />
 
-	<Formulir action="?/simpan" tombol="Simpan rekening & kontak" class="susun" lengket sesudah={() => { ketikan = salin(); dilepas = false; }}>
+	<Formulir action="?/simpan" tombol="Simpan rekening & kontak" class="susun" lengket sesudah={() => { ketikan = salin(); }}>
 		<input type="hidden" name="version" value={data.version} />
 
 		<section class="kartu susun">
@@ -75,10 +71,10 @@
 				<p class="periksa js-saja">Bacakan dan cocokkan: <strong>{kelompokRekening(digit(ketikan.nomor))}</strong> <span>{digit(ketikan.nomor).length} angka</span></p>
 			{/if}
 			<div class="verifikasi">
-				<Centang name="accountVerified" label={cocok} bind:checked={ketikan.sah} error={errors.accountVerified}>
+				<Centang name="accountVerified" label={cocok} bind:checked={ketikan.sah} disabled={rekeningBerubah} error={errors.accountVerified}>
 					Selama belum dicentang, nomor rekening dan QRIS tidak tampil di halaman warga.
 				</Centang>
-				<p class="lepas" role="status">{#if dilepas && !ketikan.sah}Centang dilepas karena data rekening berubah. Cocokkan lagi dengan buku rekening, lalu centang.{/if}</p>
+				<p class="lepas" role="status">{#if rekeningBerubah}Data rekening berubah. Simpan dulu, lalu cocokkan nomor yang tersimpan dengan buku rekening, centang, dan simpan sekali lagi.{/if}</p>
 			</div>
 			<p>Gambar QRIS diganti <a href="#qris">di bagian bawah halaman ini</a>.</p>
 		</section>

@@ -140,7 +140,14 @@ describe('rekening dan QRIS', () => {
 		expect((await shown()).accountNumber).toBe('1234567890');
 		await save({ accountNumber: '9999999999' });
 		expect((await shown()).accountNumber).toBe('');
-		await save({ accountNumber: '9999999999', accountVerified: true });
+		// Centang lama yang ikut terkirim bersama nomor baru tidak boleh meloloskan nomor itu.
+		await save({ accountVerified: true });
+		expect((await save({ accountNumber: '8888888888', accountVerified: true })).after.accountVerified).toBe(false);
+		expect((await shown()).accountNumber).toBe('');
+		await save({ accountVerified: true });
+		expect((await save({ accountName: 'NAMA UJI', accountVerified: true })).after.accountVerified).toBe(false);
+		await save({ accountVerified: true });
+		expect((await shown()).accountNumber).toBe('8888888888');
 
 		const [image] = await read([await jpeg()], 'qris');
 		let { version } = await project.getDonationSettings(sql);
@@ -160,7 +167,17 @@ describe('rekening dan QRIS', () => {
 		expect(await media()).toBe(0);
 		await expect(project.saveQris(sql, A, version + 2, null, false)).rejects.toMatchObject({ status: 409 });
 		expect((await save({ accountNumber: '', accountVerified: true })).after.accountVerified).toBe(false);
-		expect(JSON.stringify(await sql`select before, after from history`)).not.toMatch(/1234567890|9999999999/);
+		expect(JSON.stringify(await sql`select before, after from history`)).not.toMatch(/1234567890|9999999999|8888888888/);
+	});
+	it('saldo awal yang tidak berubah tidak masuk riwayat, walau jsonb mengubah urutan kuncinya', async () => {
+		const count = async () => (await sql<{ n: number }[]>`select count(*)::int as n from history where action = 'Mengubah saldo awal'`)[0].n;
+		const before = await count();
+		const { donation } = await project.getDonationSettings(sql);
+		await save({});
+		expect(await count()).toBe(before);
+		await save({ opening: { ...donation.opening, amount: donation.opening.amount + 1 } });
+		expect(await count()).toBe(before + 1);
+		await save({ opening: donation.opening });
 	});
 	it('hanya tautan Kitabisa yang aktif yang tampil', async () => {
 		const { kitabisa } = (await project.getDonationSettings(sql)).donation;

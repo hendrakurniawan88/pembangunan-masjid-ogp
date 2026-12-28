@@ -12,7 +12,7 @@
 		<div class="pelat-atas">
 			<dl class="lebar">
 				<div class="utama">
-					<dt>Terkumpul per {tanggal(funds.asOf)}</dt>
+					<dt>Terkumpul per {tanggal(funds.collectedAsOf)}</dt>
 					<dd class="angka">{rupiah(funds.collected)}</dd>
 				</div>
 				<div>
@@ -31,7 +31,7 @@
 				<div class="lebar">
 					<p>
 						<strong>Satu roster mewakili {rupiahRingkas(hitungDinding(funds.target, 0).unit)}.</strong>
-						Yang berwarna bata sudah terkumpul: {persen(funds.percent)} dari kebutuhan, per {tanggal(funds.asOf)}.
+						Yang berwarna bata sudah terkumpul: {persen(funds.percent)} dari kebutuhan, per {tanggal(funds.collectedAsOf)}.
 						{#if funds.donationCount === 0}
 							Donasi sesudah {tanggal(funds.opening.asOf)} belum tercatat di sini.
 						{:else}

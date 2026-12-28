@@ -12,8 +12,10 @@ export const variables = defineEnvVars({
 		description: 'Kunci HMAC untuk kode masuk dan sesi, minimal 32 karakter',
 		schema: (v) => {
 			const s = optional(v);
-			if (s && s.length < 32) throw new Error('AUTH_SECRET minimal 32 karakter');
-			return s;
+			if (!s || s.length >= 32) return s;
+			// Jangan menjatuhkan halaman warga: cukup admin yang tidak bisa masuk.
+			console.error('AUTH_SECRET minimal 32 karakter. Halaman admin dinonaktifkan.');
+			return undefined;
 		}
 	},
 	ADMIN_EMAILS: {

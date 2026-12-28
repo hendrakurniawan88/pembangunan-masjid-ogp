@@ -16,11 +16,11 @@ Stack: SvelteKit 3, Svelte 5 runes, TypeScript, PostgreSQL 15 through `postgres`
 ## 2. Rules that must always hold
 
 1. **One source for money.** Every public total is computed in SQL from `donations`, `expenses`, `budget_items` and the dated opening balance. No total is typed by hand.
-2. `collected = opening.amount + sum(donations not voided)`, `balance = collected - sum(expenses not voided)`, `shortfall = max(0, target - collected)`, `target = sum(budget_items)`.
+2. `collected = opening.amount + sum(donations not voided)`, every place that shows `collected` shows `collectedAsOf` (latest donation or opening date; expenses do not move it), `balance = collected - sum(expenses not voided)`, `shortfall = max(0, target - collected)`, `target = sum(budget_items)`.
 3. A donation dated on or before `opening.asOf` is refused (it is already inside the opening balance). Changing `opening.asOf` to a date on/after an existing non-voided donation is refused.
 4. Money rows are never deleted. They are voided with a reason and stay in the admin list and history.
 5. A donor name is public only if `donor.consent_public` and not `donation.hide_name`. Otherwise the public label is `Hamba Allah`. Donor contact, address, notes, ids, references, vendors and admin emails never leave `/admin`.
-6. Account number and QRIS are public only if `accountVerified` is true. If number/bank/name/QRIS changes, the admin must tick the verification box again in the same save.
+6. Account number and QRIS are public only if `accountVerified` is true. If number, bank or name changes, the server stores it as unverified whatever the box says; the admin checks the saved number and verifies in a second save. A new QRIS needs a fresh tick with its upload.
 7. No progress is stated until an admin sets it. Phases start as `rencana`.
 8. Every admin load and action calls `requireAdmin(locals)`; the hook is the first gate. All input is parsed in `src/lib/validate.ts`.
 9. Optimistic concurrency: each editable row has `version`; a stale save returns 409 and changes nothing.
@@ -55,11 +55,11 @@ Types are in `src/lib/types.ts`. All form actions return `ActionResult` (`{ save
 | `/laporan?jenis=masuk\|keluar&hal=n` | `{ funds: FundSummary \| null, budget: BudgetGroup[], ledger: Paged<LedgerRow>, jenis: ''\|'masuk'\|'keluar' }` | 50 rows a page, newest first |
 | `/kabar?hal=n` | `{ updates: Paged<UpdateSummary> }` | 12 a page |
 | `/kabar/[slug]` | `{ update: UpdateDetail }` | 404 if unpublished |
-| `/media/[id]/[size]` | WebP bytes, `size` = `besar`\|`kecil` | only media in a published update, or the verified QRIS; immutable cache |
+| `/media/[id]/[size]` | WebP bytes, `size` = `besar`\|`kecil` | only media in a published update, or the verified QRIS; shared cache 1 hour |
 | `/robots.txt`, `/sitemap.xml` | text | `/admin` disallowed |
 
 `Picture.src` = `/media/<id>/besar`, `srcSmall` = `/media/<id>/kecil`. Admin previews use `/admin/media/<id>`.
-Public pages: `cache-control: public, max-age=0, s-maxage=30, stale-while-revalidate=300`; `no-store` when the database failed.
+Public pages: `cache-control: public, max-age=0, s-maxage=30, stale-while-revalidate=30`; `no-store` when the database failed.
 
 ### Admin
 
@@ -70,7 +70,7 @@ Public pages: `cache-control: public, max-age=0, s-maxage=30, stale-while-revali
 | `/admin` | `{ funds: FundSummary, todo: { key: string, text: string, href: string }[], recent: HistoryRow[] }` | `keluar` → `/admin/masuk` |
 | `/admin/donasi?cari&bulan=YYYY-MM&cara&status=batal&hal` | `{ list: PagedMoney<Donation>, filter: { cari, bulan, cara, status } }` | |
 | `/admin/donasi/ekspor` | CSV of the same filter | formula-escaped, no contact columns |
-| `/admin/donasi/[id]` (`baru`) | `{ isNew, donation: Donation, donors: { id, name }[], packages: { id, name }[], openingAsOf: string, today: string }` | `simpan(id, version, receivedOn, amount, channel, donorId, newDonorName, packageId, reference, note, hideName)`, `batalkan(version, voidReason)`, `pulihkan(version)` → `/admin/donasi?tersimpan=1` |
+| `/admin/donasi/[id]` (`baru`) | `{ isNew, donation: Donation, donors: { id, name, publicLabel }[], packages: { id, name }[], openingAsOf: string, today: string }` | `simpan(id, version, receivedOn, amount, channel, donorId, newDonorName, packageId, reference, note, hideName)`, `batalkan(version, voidReason)`, `pulihkan(version)` → `/admin/donasi?tersimpan=1` |
 | `/admin/donatur?cari&hal` | `{ list: Paged<Donor>, cari }` | |
 | `/admin/donatur/[id]` (`baru`) | `{ isNew, donor: Donor, donations: Donation[] }` | `simpan(version, name, publicName, consentPublic, consentNote, phone, email, address, note)`, `hapus(version)` → `/admin/donatur?tersimpan=1` |
 | `/admin/pengeluaran?cari&bulan&kelompok&status=batal&hal` | `{ list: PagedMoney<Expense>, filter: { cari, bulan, kelompok, status }, groups: { id, title }[] }` | |
@@ -89,7 +89,7 @@ Donations and expenses carry a server-generated `id` in the form, so a double su
 
 ## 5. Security
 
-Email code login (sibling pattern: HMAC-hashed codes, 10 min, 5 attempts, per-email and per-IP limits, same reply for unknown emails), HttpOnly session cookie scoped to `/admin`, SvelteKit origin check for CSRF, hash CSP without third-party origins, `x-frame-options: DENY`, parameterized SQL only, `no-store` + `noindex` on admin. Bank/QRIS changes email all admins.
+Email code login (sibling pattern: HMAC-hashed codes, 10 min, 5 attempts, limits per email and IP together, 30 codes a day per email from all IPs, and a limit per IP, same reply for unknown emails), HttpOnly session cookie scoped to `/admin`, SvelteKit origin check for CSRF, hash CSP without third-party origins, `x-frame-options: DENY`, parameterized SQL only, `no-store` + `noindex` on admin. Bank/QRIS changes email all admins.
 
 ## 6. Design
 

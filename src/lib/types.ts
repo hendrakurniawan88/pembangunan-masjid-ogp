@@ -101,7 +101,9 @@ export interface FundSummary {
 	shortfall: number;
 	/** 0-100, dibulatkan ke bawah satu desimal. */
 	percent: number;
-	/** Tanggal transaksi terbaru, atau opening.asOf bila belum ada transaksi. */
+	/** Tanggal donasi terbaru, atau opening.asOf bila belum ada. Selalu pakai ini di samping `collected`; pengeluaran tidak memajukannya. */
+	collectedAsOf: string;
+	/** Tanggal transaksi terbaru (masuk atau keluar), atau opening.asOf bila belum ada transaksi. */
 	asOf: string;
 	/** Urut dari bulan terbaru. month = 'YYYY-MM'. */
 	monthly: { month: string; in: number; out: number }[];

@@ -69,7 +69,14 @@ describe('masuk dengan kode', () => {
 			expect(await auth.requestCode(A, '4.4.4.4')).toHaveProperty('id');
 		}
 		await sql`update login_codes set created_at = created_at - interval '2 minutes'`;
-		expect(await auth.requestCode(A, '5.5.5.5')).toEqual({ error: 'terlalu-sering' });
+		expect(await auth.requestCode(A, '4.4.4.4')).toEqual({ error: 'terlalu-sering' });
+		// Orang lain yang menghabiskan batasnya tidak mengunci admin di alamat IP lain.
+		expect(await auth.requestCode(A, '5.5.5.5')).toHaveProperty('id');
+	});
+	it('membatasi satu email dari semua alamat IP: 30 per hari', async () => {
+		const r = [];
+		for (let i = 0; i < 32; i++) r.push(await auth.requestCode(A, `7.7.7.${i}`));
+		expect(r.filter((x) => 'id' in x)).toHaveLength(30);
 	});
 	it('membatasi satu alamat IP yang mencoba banyak email', async () => {
 		const r = [];

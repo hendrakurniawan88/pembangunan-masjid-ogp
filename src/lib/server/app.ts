@@ -39,7 +39,7 @@ export const logFailure = (what: string, e: unknown) =>
 
 /** CDN menyimpan 30 detik, jadi lonjakan pengunjung tidak membebani database. */
 export const publicCache = (fresh: boolean) => ({
-	'cache-control': fresh ? 'public, max-age=0, s-maxage=30, stale-while-revalidate=300' : 'no-store'
+	'cache-control': fresh ? 'public, max-age=0, s-maxage=30, stale-while-revalidate=30' : 'no-store'
 });
 
 /** Isi terakhir yang berhasil dibaca oleh instance ini. */

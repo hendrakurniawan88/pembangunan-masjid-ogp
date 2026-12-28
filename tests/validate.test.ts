@@ -111,7 +111,7 @@ describe('RAB, paket, kabar', () => {
 		const rab = (over: Values) => v.parseBudget(form({ code: '1', title: 'T', itemCode: ['1.1', '', ''], itemLabel: ['A', '', 'B'], itemAmount: ['1.000', '', '2.000'], ...over }));
 		expect(value(rab({})).items).toEqual([{ code: '1.1', label: 'A', amount: 1000 }, { code: '', label: 'B', amount: 2000 }]);
 		expect(errors(rab({ itemAmount: ['1.000', '', '0'] })).itemAmount).toMatch(/^Baris 3:/);
-		expect(errors(rab({ itemLabel: ['', '', 'B'], itemCode: ['x'.repeat(11), '', ''] }))).toMatchObject({ itemLabel: /^Baris 1/, itemCode: /^Baris 1/ } as never);
+		expect(errors(rab({ itemLabel: ['', '', 'B'], itemCode: ['x'.repeat(11), '', ''] }))).toMatchObject({ itemLabel: expect.stringMatching(/^Baris 1:/), itemCode: expect.stringMatching(/^Baris 1:/) });
 		expect(errors(rab({ itemCode: [], itemLabel: [], itemAmount: [] }))).toHaveProperty('itemLabel');
 		expect(errors(rab({ itemLabel: Array(61).fill('A'), itemAmount: Array(61).fill('1') })).itemLabel).toContain('Maksimal 60 baris');
 	});

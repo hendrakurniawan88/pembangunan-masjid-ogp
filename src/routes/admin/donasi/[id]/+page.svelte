@@ -15,7 +15,7 @@
 	interface Data {
 		isNew: boolean;
 		donation: Donation;
-		donors: { id: string; name: string }[];
+		donors: { id: string; name: string; publicLabel: string }[];
 		packages: { id: number; name: string }[];
 		openingAsOf: string;
 		today: string;
@@ -28,7 +28,7 @@
 		tanggal: data.donation.receivedOn, jumlah: data.donation.amount, cara: data.donation.channel as string,
 		donorId: data.donation.donorId ?? '', namaBaru: '', sembunyi: data.donation.hideName
 	})));
-	const donatur = $derived(data.donors.find((x) => x.id === isi.donorId)?.name ?? '');
+	const donatur = $derived(data.donors.find((x) => x.id === isi.donorId));
 	const termasukSaldoAwal = $derived(!!isi.tanggal && isi.tanggal <= data.openingAsOf);
 </script>
 
@@ -76,7 +76,7 @@
 			</Centang>
 			<p class="js-saja" aria-live="polite">
 				{#if isi.donorId && !isi.sembunyi}
-					Akan tampil sebagai: <strong>Hamba Allah</strong>, atau <strong>nama donatur</strong> bila {donatur} sudah mengizinkan. <a href="/admin/donatur/{isi.donorId}" target="_blank">Periksa izinnya</a>
+					Akan tampil sebagai: <strong>{donatur?.publicLabel ?? 'Hamba Allah'}</strong>. <a href="/admin/donatur/{isi.donorId}" target="_blank">Lihat izin donatur</a>
 				{:else}
 					Akan tampil sebagai: <strong>Hamba Allah</strong>{#if isi.namaBaru.trim() && !isi.sembunyi}. Nama donatur baru belum tampil sampai izinnya dicatat di halaman Donatur.{/if}
 				{/if}
@@ -85,7 +85,7 @@
 
 		<Pilih name="packageId" label="Paket" value={d.packageId ? String(d.packageId) : ''} options={[{ value: '', label: 'Tanpa paket' }, ...data.packages.map((p) => ({ value: String(p.id), label: p.name }))]} error={errors.packageId} />
 		<Isian name="reference" label="Nomor referensi" hint="Dari mutasi bank atau bukti transfer. Hanya untuk panitia." value={d.reference} maxlength={120} error={errors.reference} />
-		<Isian name="note" label="Catatan" hint="Hanya untuk panitia." value={d.note} rows={2} maxlength={1000} error={errors.note} />
+		<Isian name="note" label="Catatan" hint="Hanya untuk panitia. Nomor telepon dan alamat ditulis di data Donatur, bukan di sini." value={d.note} rows={2} maxlength={1000} error={errors.note} />
 	</Formulir>
 	{:else}
 		<dl class="kartu">

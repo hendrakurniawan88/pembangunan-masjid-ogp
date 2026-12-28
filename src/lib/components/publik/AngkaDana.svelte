@@ -7,10 +7,10 @@
 </script>
 
 <div class="angka-dana">
-	<p class="per">Keadaan per <strong>{tanggal(funds.asOf)}</strong></p>
+	<p class="per">Catatan terakhir: <strong>{tanggal(funds.asOf)}</strong></p>
 	<dl>
 		<div>
-			<dt>Dana masuk</dt>
+			<dt>Dana masuk per {tanggal(funds.collectedAsOf)}</dt>
 			<dd class="angka">{rupiah(funds.collected)}</dd>
 			<dd class="batang" aria-hidden="true"><span class="masuk" style:width="{(funds.collected / skala) * 100}%"></span></dd>
 			<dd class="kecil redup">
@@ -30,7 +30,7 @@
 		<div class="saldo">
 			<dt>Masih dibutuhkan</dt>
 			<dd class="angka">{rupiah(funds.shortfall)}</dd>
-			<dd class="kecil redup">Terkumpul {persen(funds.percent)} dari RAB {rupiah(funds.target)}.</dd>
+			<dd class="kecil redup">Terkumpul {persen(funds.percent)} dari RAB {rupiah(funds.target)}, per {tanggal(funds.collectedAsOf)}.</dd>
 		</div>
 	</dl>
 </div>

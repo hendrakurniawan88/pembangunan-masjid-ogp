@@ -52,7 +52,7 @@
 	}
 	const uraian = $derived(
 		`Dinding dari ${angka(d.jumlah)} roster; satu roster mewakili ${rupiahRingkas(d.unit)}. ` +
-			`Per ${tanggal(funds.asOf)} terkumpul ${rupiah(funds.collected)}, setara ${angka(d.penuh)} roster terisi penuh` +
+			`Per ${tanggal(funds.collectedAsOf)} terkumpul ${rupiah(funds.collected)}, setara ${angka(d.penuh)} roster terisi penuh` +
 			`${d.sebagian > 0 ? ' dan satu roster terisi sebagian' : ''}, atau ${persen(funds.percent)} dari kebutuhan ${rupiah(funds.target)}.`
 	);
 

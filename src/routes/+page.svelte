@@ -23,7 +23,7 @@
 
 <Meta path="/" title="Pembangunan Masjid MAAR 3, Orchid Green Park" description={site.content.heroLead} />
 
-<Kerangka beranda notice={site.content.notice}>
+<Kerangka beranda notice={site.content.notice} tanpa={site.content.faq.length ? [] : ['tanya']}>
 	<Hero title={site.content.heroTitle} lead={site.content.heroLead} />
 	<StatusDana funds={site.funds} />
 	<Kebutuhan content={site.content} />
