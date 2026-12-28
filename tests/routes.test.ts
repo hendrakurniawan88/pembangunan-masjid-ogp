@@ -12,6 +12,7 @@ const app = vi.hoisted(() => ({
 	mailer: null as unknown,
 	getSession: async (_token: string): Promise<string | null> => null,
 	logFailure: () => {},
+	loadSite: async (): Promise<unknown> => null,
 	publicCache: (fresh: boolean) => ({ 'cache-control': fresh ? 'public' : 'no-store' })
 }));
 vi.mock('../src/lib/server/app.ts', () => app);
@@ -22,6 +23,8 @@ const mails: unknown[][] = [];
 beforeAll(async () => {
 	({ sql, close } = await openDatabase());
 	app.sql = sql;
+	const { getSite } = await import('../src/lib/server/public.ts');
+	app.loadSite = async () => ({ site: await getSite(sql), fresh: true });
 	app.admin = { sql, emails: [A], auth: { getSession: (t: string) => app.getSession(t), logout: async () => {} } };
 	app.mailer = { sendBankChanged: async (...args: unknown[]) => void mails.push(args) };
 });
@@ -161,6 +164,22 @@ describe('tindakan admin', () => {
 		const image = await open({ id: mediaId, size: 'kecil' });
 		expect(Object.fromEntries(image.headers)).toMatchObject({ 'content-type': 'image/webp', 'x-content-type-options': 'nosniff', 'cache-control': 'public, max-age=3600, s-maxage=3600' });
 		for (const params of [{ id: mediaId, size: 'raksasa' }, { id: "' or 1=1", size: 'besar' }, { id: randomUUID(), size: 'besar' }]) expect(await open(params)).toMatchObject({ status: 404 });
+
+		// Kartu pratinjau: alamat dari halaman menghasilkan gambar, dan ikut hilang saat kabar ditarik.
+		const publik = async (file: string) => (await import(/* @vite-ignore */ new URL(`../${file}`, root).href)) as Route;
+		const { updates, card } = (await (await publik('kabar/+page.server.ts')).load!(event({ path: '/kabar' }))) as { updates: { rows: { slug: string }[] }; card: { src: string } };
+		const [{ slug }] = updates.rows;
+		const detail = (await (await publik('kabar/[slug]/+page.server.ts')).load!(event({ params: { slug } }))) as { card: { src: string; alt: string } };
+		expect(detail.card).toEqual({ src: expect.stringMatching(new RegExp(`^/kabar/${slug}/bagikan\\.jpg\\?v=[0-9a-f]{12}$`)), alt: 'Kabar uji. Kabar, 1 Desember 2026. Isi' });
+		const kartu = async () => run((await publik('kabar/[slug]/bagikan.jpg/+server.ts')).GET, event({ params: { slug }, path: detail.card.src })) as Promise<Response>;
+		const daftar = await publik('bagikan/[nama].jpg/+server.ts');
+		for (const r of [await kartu(), (await daftar.GET!(event({ params: { nama: 'kabar' }, path: card.src }))) as Response])
+			expect([r.status, r.headers.get('content-type')]).toEqual([200, 'image/jpeg']);
+		for (const nama of ['beranda', 'laporan']) expect(await daftar.GET!(event({ params: { nama }, path: `/bagikan/${nama}.jpg` }))).toMatchObject({ status: 307 });
+		expect(await run(daftar.GET, event({ params: { nama: 'lain' } }))).toMatchObject({ status: 404 });
+		await sql`update updates set published = false where id = ${id}`;
+		expect(await kartu()).toMatchObject({ status: 404 });
+		await sql`update updates set published = true where id = ${id}`;
 
 		expect(await act(path, 'hapusFoto', form({ mediaId: 'x' }), { id })).toMatchObject({ status: 400 });
 		expect(await act(path, 'hapusFoto', form({ mediaId }), { id })).toMatchObject({ saved: true });

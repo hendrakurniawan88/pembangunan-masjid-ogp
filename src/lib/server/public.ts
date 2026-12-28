@@ -119,6 +119,11 @@ export async function getNews(sql: ISql, slug: string): Promise<UpdateDetail | n
 	return { slug: u.slug, title: u.title, body: u.body, excerpt: excerpt(u.body), date: u.date, phase: u.phase, photos: pictures(u) };
 }
 
+export async function latestNews(sql: ISql): Promise<UpdateDetail | null> {
+	const [u] = await sql<{ slug: string }[]>`select slug from updates where published order by date desc, created_at desc, id limit 1`;
+	return u ? getNews(sql, u.slug) : null;
+}
+
 export const newsAddresses = (sql: ISql) =>
 	sql<{ slug: string; date: string }[]>`select slug, date from updates where published order by date desc, created_at desc limit 5000`;
 
@@ -135,6 +140,9 @@ export const publicMedia = async (sql: ISql, id: string, large: boolean): Promis
 					and s.data->>'qrisMediaId' = m.id::text and (s.data->>'accountVerified')::bool)
 			)`
 	)[0]?.bytes;
+
+/** Foto kabar dari alamat publiknya, dengan aturan tampil yang sama. */
+export const mediaFromSrc = (sql: ISql, src: string) => publicMedia(sql, src.split('/')[2], true);
 
 /* ---------- Beranda ---------- */
 

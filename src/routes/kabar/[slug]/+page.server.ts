@@ -1,5 +1,6 @@
 import { error } from '@sveltejs/kit';
 import { logFailure, publicCache, sql } from '#lib/server/app.ts';
+import { kartuKabar, tautanKartu } from '#lib/server/kartu.ts';
 import { getNews } from '#lib/server/public.ts';
 
 export async function load({ params, setHeaders }) {
@@ -9,5 +10,5 @@ export async function load({ params, setHeaders }) {
 	});
 	if (!update) error(404, 'Kabar ini tidak ada atau sudah tidak ditampilkan.');
 	setHeaders(publicCache(true));
-	return { update };
+	return { update, card: tautanKartu(`/kabar/${update.slug}/bagikan.jpg`, kartuKabar(update)) };
 }

@@ -5,9 +5,9 @@
 	import Kerangka from '#lib/components/publik/Kerangka.svelte';
 	import Meta, { ASAL } from '#lib/components/publik/Meta.svelte';
 	import { angka, bulan, persen, rupiah, tanggal } from '#lib/format.ts';
-	import type { BudgetGroup, FundSummary, LedgerRow, Paged } from '#lib/types.ts';
+	import type { BudgetGroup, FundSummary, LedgerRow, Paged, ShareCard } from '#lib/types.ts';
 
-	let { data }: { data: { funds: FundSummary | null; budget: BudgetGroup[]; ledger: Paged<LedgerRow>; jenis: '' | 'masuk' | 'keluar' } } = $props();
+	let { data }: { data: { funds: FundSummary | null; budget: BudgetGroup[]; ledger: Paged<LedgerRow>; jenis: '' | 'masuk' | 'keluar'; card: ShareCard } } = $props();
 
 	const saring: { jenis: '' | 'masuk' | 'keluar'; label: string }[] = [
 		{ jenis: '', label: 'Semua' },
@@ -22,7 +22,7 @@
 	const bagian = (g: BudgetGroup) => (g.total ? Math.floor((g.spent / g.total) * 1000) / 10 : 0);
 </script>
 
-<Meta path="/laporan" title="Laporan dana, Pembangunan Masjid MAAR 3" description="Buku kas pembangunan Masjid MAAR 3: donasi masuk, pengeluaran, rekap bulanan, dan pemakaian dana per kelompok pekerjaan." />
+<Meta path="/laporan" title="Laporan dana, Pembangunan Masjid MAAR 3" description="Buku kas pembangunan Masjid MAAR 3: donasi masuk, pengeluaran, rekap bulanan, dan pemakaian dana per kelompok pekerjaan." card={data.card} />
 
 <Kerangka>
 	<div class="bagian lebar">

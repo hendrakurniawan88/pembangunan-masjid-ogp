@@ -98,3 +98,7 @@ Identity comes from the building: white concrete slabs, black *roster* (breeze-b
 ## 7. Decisions needed
 
 See the project README, section "Yang perlu diputuskan".
+
+## Share previews (Open Graph)
+
+Every public page has its own generated 1200 x 630 JPEG: `/bagikan/{beranda,laporan,kabar}.jpg` and `/kabar/[slug]/bagikan.jpg` (`src/lib/server/kartu*.ts`). The address carries `?v=<hash of the content>`, so changed content gets a new image; any other `v` redirects to the current one. Fund figures appear only with their date. Unpublished updates return 404. Error pages use `static/og.jpg`; admin pages have no preview.

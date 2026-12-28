@@ -56,6 +56,9 @@ export interface DonationSettings {
 
 export interface Picture { src: string; srcSmall: string; width: number; height: number; alt: string }
 
+/** Gambar pratinjau 1200 x 630 saat halaman dibagikan. */
+export interface ShareCard { src: string; alt: string }
+
 /** Rekening di sini sudah disaring: accountNumber '' dan qris null bila belum diverifikasi. */
 export interface PublicDonation {
 	bank: string;

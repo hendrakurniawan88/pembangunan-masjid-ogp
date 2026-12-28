@@ -5,23 +5,26 @@
 </script>
 
 <script lang="ts">
-	import type { Picture } from '#lib/types.ts';
+	import type { ShareCard } from '#lib/types.ts';
 
-	/** Jangan masukkan jumlah dana terkumpul ke judul atau deskripsi: pratinjau WhatsApp disimpan lama dan angkanya cepat usang. */
-	let { path, title, description, photo = null, type = 'website', noindex = false }: {
+	/** Jangan masukkan jumlah dana ke judul atau deskripsi: pratinjau WhatsApp disimpan lama. Di gambar kartu, angka selalu bertanggal. */
+	let { path, title, description, card = null, type = 'website', published = '', section = '', noindex = false }: {
 		path: string;
 		title: string;
 		description: string;
-		photo?: Picture | null;
+		card?: ShareCard | null;
 		type?: 'website' | 'article';
+		/** Tanggal terbit 'YYYY-MM-DD' dan fase, untuk kabar. */
+		published?: string;
+		section?: string;
 		noindex?: boolean;
 	} = $props();
 
 	const url = $derived(ASAL + path);
 	const image = $derived(
-		photo
-			? { url: ASAL + photo.src, width: photo.width, height: photo.height, alt: photo.alt || title }
-			: { url: `${ASAL}/og.jpg`, width: 1200, height: 630, alt: 'Ilustrasi desain Masjid MAAR 3 dua lantai dengan menara, dinding roster hitam, dan bata' }
+		card
+			? { url: ASAL + card.src, alt: card.alt }
+			: { url: `${ASAL}/og.jpg`, alt: 'Ilustrasi desain Masjid MAAR 3 dua lantai dengan menara, dinding roster hitam, dan bata' }
 	);
 </script>
 
@@ -36,8 +39,17 @@
 	<meta property="og:description" content={description} />
 	<meta property="og:url" content={url} />
 	<meta property="og:image" content={image.url} />
-	<meta property="og:image:width" content={String(image.width)} />
-	<meta property="og:image:height" content={String(image.height)} />
+	<meta property="og:image:type" content="image/jpeg" />
+	<meta property="og:image:width" content="1200" />
+	<meta property="og:image:height" content="630" />
 	<meta property="og:image:alt" content={image.alt} />
+	{#if type === 'article'}
+		{#if published}<meta property="article:published_time" content={published} />{/if}
+		{#if section}<meta property="article:section" content={section} />{/if}
+	{/if}
 	<meta name="twitter:card" content="summary_large_image" />
+	<meta name="twitter:title" content={title} />
+	<meta name="twitter:description" content={description} />
+	<meta name="twitter:image" content={image.url} />
+	<meta name="twitter:image:alt" content={image.alt} />
 </svelte:head>
