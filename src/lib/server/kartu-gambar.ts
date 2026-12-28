@@ -112,7 +112,8 @@ async function susunFoto(foto: Buffer[]): Promise<OverlayOptions[]> {
 	return Promise.all(kotak.map(async ([x, y, lebar, tinggi], i) => ({ input: await potong(foto[i], lebar, tinggi), left: PANEL + x, top: y })));
 }
 
-export async function gambarKartu(k: Kartu, foto: Buffer[] = []): Promise<Buffer> {
+/** alamat: nama host yang ditulis di kaki kartu. */
+export async function gambarKartu(k: Kartu, foto: Buffer[] = [], alamat = ''): Promise<Buffer> {
 	const lapis: OverlayOptions[] = [];
 	const logo = isiBerkas(logoPng);
 	const keterangan = async () => {
@@ -143,7 +144,7 @@ export async function gambarKartu(k: Kartu, foto: Buffer[] = []): Promise<Buffer
 		lapis.push(...tempel(judul, TEPI, y));
 		y += (judul?.height ?? 0) + 26;
 		lapis.push(...tempel(await muat(k.isi, 'teks', [27, 25], WARNA.redup, lebar, 545 - y), TEPI, y));
-		lapis.push(...tempel(await tulis('pembangunan.masjidogp.or.id', 'teks', 22, WARNA.aksen, lebar), TEPI, 568));
+		lapis.push(...tempel(await muat(alamat, 'teks', [22, 18], WARNA.aksen, lebar, 34), TEPI, 568));
 	}
 	return sharp({ create: { width: L, height: T, channels: 3, background: WARNA.roster } }).composite(lapis).jpeg({ quality: 84, mozjpeg: true }).toBuffer();
 }
@@ -159,7 +160,7 @@ export async function balasKartu(url: URL, k: Kartu, baca: (src: string) => Prom
 		const b = await baca(src);
 		if (b) foto.push(b);
 	}
-	const gambar = await gambarKartu(k, foto);
+	const gambar = await gambarKartu(k, foto, url.host);
 	return new Response(new Uint8Array(gambar), {
 		headers: {
 			'content-type': 'image/jpeg',

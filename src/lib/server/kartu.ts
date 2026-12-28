@@ -15,7 +15,7 @@ export interface Kartu {
 }
 
 /** Naikkan bila tata letak berubah, supaya WhatsApp dan CDN mengambil gambar baru. */
-const TATA_LETAK = 1;
+const TATA_LETAK = 2;
 
 export const kartuBeranda = (c: SiteContent): Kartu => ({
 	gaya: 'lebar',

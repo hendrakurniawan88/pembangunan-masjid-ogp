@@ -1,10 +1,10 @@
 <script lang="ts" module>
-	/** Satu-satunya tempat alamat dan nama situs ditulis. */
-	export const ASAL = 'https://pembangunan.masjidogp.or.id';
+	/** Satu-satunya tempat nama situs ditulis. */
 	export const NAMA = 'Pembangunan Masjid MAAR 3';
 </script>
 
 <script lang="ts">
+	import { page } from '$app/state';
 	import type { ShareCard } from '#lib/types.ts';
 
 	/** Jangan masukkan jumlah dana ke judul atau deskripsi: pratinjau WhatsApp disimpan lama. Di gambar kartu, angka selalu bertanggal. */
@@ -20,11 +20,13 @@
 		noindex?: boolean;
 	} = $props();
 
-	const url = $derived(ASAL + path);
+	/** Dari alamat yang sedang dibuka: domain yang belum aktif membuat WhatsApp gagal mengambil gambar. */
+	const asal = $derived(page.url.origin);
+	const url = $derived(asal + path);
 	const image = $derived(
 		card
-			? { url: ASAL + card.src, alt: card.alt }
-			: { url: `${ASAL}/og.jpg`, alt: 'Ilustrasi desain Masjid MAAR 3 dua lantai dengan menara, dinding roster hitam, dan bata' }
+			? { url: asal + card.src, alt: card.alt }
+			: { url: `${asal}/og.jpg`, alt: 'Ilustrasi desain Masjid MAAR 3 dua lantai dengan menara, dinding roster hitam, dan bata' }
 	);
 </script>
 
