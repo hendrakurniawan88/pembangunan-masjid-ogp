@@ -1,0 +1,18 @@
+# Database untuk pengembangan dan pengujian di komputer sendiri. Bukan untuk produksi.
+name: pembangunan-masjid-ogp
+services:
+  db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: pembangunan
+      POSTGRES_PASSWORD: hanya-untuk-lokal
+      POSTGRES_DB: pembangunan
+    ports: ['127.0.0.1:5434:5432']
+    volumes: ['data:/var/lib/postgresql/data']
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U pembangunan']
+      interval: 2s
+      timeout: 3s
+      retries: 20
+volumes:
+  data:
