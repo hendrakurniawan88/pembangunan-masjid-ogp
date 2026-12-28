@@ -123,5 +123,5 @@
 		.baris { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1.05fr) 1.45rem; grid-template-areas: 'judul jadwal status buka'; padding: 1.05rem 1.25rem; }
 		.rincian { padding-inline: 1.25rem; }
 	}
-	@media (min-width: 65em) { .tata { grid-template-columns: minmax(14rem, 0.85fr) minmax(0, 2fr); } }
+	@media (min-width: 65em) { .tata { grid-template-columns: minmax(min-content, 0.85fr) minmax(0, 2fr); } }
 </style>
