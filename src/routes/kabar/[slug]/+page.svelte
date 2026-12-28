@@ -3,9 +3,9 @@
 	import Kerangka from '#lib/components/publik/Kerangka.svelte';
 	import Meta from '#lib/components/publik/Meta.svelte';
 	import { paragraf, tanggal } from '#lib/format.ts';
-	import type { UpdateDetail } from '#lib/types.ts';
+	import type { ShareCard, UpdateDetail } from '#lib/types.ts';
 
-	let { data }: { data: { update: UpdateDetail } } = $props();
+	let { data }: { data: { update: UpdateDetail; card: ShareCard } } = $props();
 	const u = $derived(data.update);
 	const path = $derived(`/kabar/${u.slug}`);
 	const utama = $derived(u.photos[0]);
@@ -13,7 +13,7 @@
 	const keterangan = (alt: string) => (alt === u.title ? '' : alt);
 </script>
 
-<Meta {path} title={u.title} description={u.excerpt || 'Kabar pembangunan Masjid MAAR 3.'} photo={utama ?? null} type="article" />
+<Meta {path} title={u.title} description={u.excerpt || 'Kabar pembangunan Masjid MAAR 3.'} card={data.card} type="article" published={u.date} section={u.phase} />
 
 <Kerangka>
 	<article class="bagian lebar">

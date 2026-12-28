@@ -3,13 +3,12 @@
 	import KartuKabar from '#lib/components/publik/KartuKabar.svelte';
 	import Kerangka from '#lib/components/publik/Kerangka.svelte';
 	import Meta from '#lib/components/publik/Meta.svelte';
-	import type { Paged, UpdateSummary } from '#lib/types.ts';
+	import type { Paged, ShareCard, UpdateSummary } from '#lib/types.ts';
 
-	let { data }: { data: { updates: Paged<UpdateSummary> } } = $props();
-	const foto = $derived(data.updates.rows.find((u) => u.photo)?.photo ?? null);
+	let { data }: { data: { updates: Paged<UpdateSummary>; card: ShareCard | null } } = $props();
 </script>
 
-<Meta path="/kabar" title="Kabar pembangunan, Masjid MAAR 3" description="Kabar dari panitia tentang rencana pembangunan Masjid MAAR 3 di Orchid Green Park." photo={foto} />
+<Meta path="/kabar" title="Kabar pembangunan, Masjid MAAR 3" description="Kabar dari panitia tentang rencana pembangunan Masjid MAAR 3 di Orchid Green Park." card={data.card} />
 
 <Kerangka>
 	<div class="bagian lebar">

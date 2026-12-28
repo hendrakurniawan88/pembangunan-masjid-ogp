@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { PublicSite } from '#lib/types.ts';
+	import type { PublicSite, ShareCard } from '#lib/types.ts';
 	import Anggaran from '#lib/components/publik/Anggaran.svelte';
 	import Dana from '#lib/components/publik/Dana.svelte';
 	import Desain from '#lib/components/publik/Desain.svelte';
@@ -15,13 +15,13 @@
 	import Tahapan from '#lib/components/publik/Tahapan.svelte';
 	import Tanya from '#lib/components/publik/Tanya.svelte';
 
-	let { data }: { data: { site: PublicSite } } = $props();
+	let { data }: { data: { site: PublicSite; card: ShareCard } } = $props();
 	const site = $derived(data.site);
 	/** Tanpa database, status, kabar, dan rekening tidak bisa dipastikan: katakan apa adanya, jangan "belum ada". */
 	const gagal = $derived(site.funds === null);
 </script>
 
-<Meta path="/" title="Pembangunan Masjid MAAR 3, Orchid Green Park" description={site.content.heroLead} />
+<Meta path="/" title="Pembangunan Masjid MAAR 3, Orchid Green Park" description={site.content.heroLead} card={data.card} />
 
 <Kerangka beranda notice={site.content.notice} tanpa={site.content.faq.length ? [] : ['tanya']}>
 	<Hero title={site.content.heroTitle} lead={site.content.heroLead} />
