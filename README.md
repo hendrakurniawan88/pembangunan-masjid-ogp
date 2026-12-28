@@ -61,6 +61,8 @@ npm run build
    `SMTP_USER`, `SMTP_PASS`. Penjelasannya ada di [.env.example](.env.example).
 5. **Isi awal.** Jalankan sekali dari komputer: `DATABASE_URL='...' npm run db:migrate`. Aman diulang.
 6. **Domain.** Tambahkan `pembangunan.masjidogp.or.id` di Vercel, lalu masukkan data CNAME yang ditampilkan ke pengelolaan DNS.
+   Tautan berbagi dan `og:image` mengikuti alamat yang dibuka, jadi kode tidak perlu diubah. Setelah domain aktif, alihkan
+   alamat `vercel.app` ke domain itu di Vercel supaya hanya ada satu alamat kanonis.
 7. Buka `/admin`, masuk, lalu selesaikan daftar di Ringkasan.
 
 Menambah atau mencabut admin: ubah `ADMIN_EMAILS`, lalu deploy ulang. Setelah `db/schema.sql` berubah, jalankan

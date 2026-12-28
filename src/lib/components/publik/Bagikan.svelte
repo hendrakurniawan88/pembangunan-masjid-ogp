@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { ASAL } from './Meta.svelte';
+	import { page } from '$app/state';
 
 	let { path = '/', title, text }: { path?: string; title: string; text: string } = $props();
-	const url = $derived(ASAL + path);
+	const url = $derived(page.url.origin + path);
 	/** Tanpa JavaScript atau tanpa dialog berbagi, tautan ini langsung membuka WhatsApp. */
 	const wa = $derived(`https://wa.me/?text=${encodeURIComponent(`${text}\n${url}`)}`);
 

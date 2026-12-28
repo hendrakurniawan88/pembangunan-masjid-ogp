@@ -1,9 +1,10 @@
 <script lang="ts">
+	import { page } from '$app/state';
 	import AngkaDana from '#lib/components/publik/AngkaDana.svelte';
 	import BukuKas from '#lib/components/publik/BukuKas.svelte';
 	import Halaman from '#lib/components/publik/Halaman.svelte';
 	import Kerangka from '#lib/components/publik/Kerangka.svelte';
-	import Meta, { ASAL } from '#lib/components/publik/Meta.svelte';
+	import Meta from '#lib/components/publik/Meta.svelte';
 	import { angka, bulan, persen, rupiah, tanggal } from '#lib/format.ts';
 	import type { BudgetGroup, FundSummary, LedgerRow, Paged, ShareCard } from '#lib/types.ts';
 
@@ -28,7 +29,7 @@
 	<div class="bagian lebar">
 		<h1>Laporan dana</h1>
 		<p class="pengantar">Semua donasi dan pengeluaran pembangunan Masjid MAAR 3 yang sudah dicatat panitia.</p>
-		<p class="hanya-cetak">Sumber: {ASAL}/laporan</p>
+		<p class="hanya-cetak">Sumber: {page.url.origin}/laporan</p>
 
 		<div class="tata">
 			<section aria-labelledby="ringkasan">
