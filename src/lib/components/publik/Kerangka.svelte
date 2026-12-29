@@ -48,7 +48,7 @@
 			{#each menu.filter((m) => ['desain', 'tahapan', 'kabar', 'anggaran'].includes(m.id)) as m (m.id)}<a href="{awal}#{m.id}">{m.label}</a>{/each}
 		</nav>
 		<a class="laporan" href="/laporan">Laporan dana</a>
-		<a class="tombol" href="{awal}#donasi">Donasi <span aria-hidden="true">↗</span></a>
+		<a class="tombol" href="{awal}#donasi" data-lacak="ajakan" data-konten="kepala">Donasi <span aria-hidden="true">↗</span></a>
 	</div>
 </header>
 
@@ -64,7 +64,7 @@
 			<li><a href="/laporan" onclick={() => (terbuka = false)}>Laporan dana lengkap</a></li>
 		</ul>
 	</details>
-	<a class="tombol" href="{awal}#donasi" onclick={() => (terbuka = false)}>Donasi sekarang</a>
+	<a class="tombol" href="{awal}#donasi" data-lacak="ajakan" data-konten="bilah-ponsel" onclick={() => (terbuka = false)}>Donasi sekarang</a>
 </nav>
 
 <main id="isi" tabindex="-1">{@render children()}</main>
@@ -73,12 +73,13 @@
 	<div class="lebar">
 		<p class="nama">{NAMA}</p>
 		<p>Dikelola oleh panitia pembangunan dan DKM Masjid Muniroh Abdullah Ar-Rukban 3, Orchid Green Park.</p>
+		<p class="privasi">Situs ini memakai Google Analytics dan cookie-nya untuk mengetahui halaman dan bagian yang dibuka pengunjung, supaya isinya dapat diperbaiki. Nama, nomor telepon, dan data donasi tidak dikirim, dan datanya tidak dipakai untuk iklan.</p>
 		<ul>
 			<li><a href="/">Beranda</a></li>
 				{#each menu.filter((m) => ['kebutuhan', 'profil', 'tanya', 'lokasi'].includes(m.id)) as m (m.id)}<li><a href="{awal}#{m.id}">{m.label}</a></li>{/each}
 			<li><a href="/laporan">Laporan dana</a></li>
 			<li><a href="/kabar">Kabar pembangunan</a></li>
-			<li><a href="/admin" rel="nofollow">Masuk panitia</a></li>
+			<li><!-- Muat ulang penuh: skrip Google dari halaman warga tidak boleh ikut hidup di admin. --><a href="/admin" rel="nofollow" data-sveltekit-reload>Masuk panitia</a></li>
 		</ul>
 	</div>
 </footer>
@@ -112,6 +113,7 @@
 	.kaki { padding-block: 2.5rem calc(2.5rem + 4.2rem + env(safe-area-inset-bottom)); background: var(--roster); color: #cdd2d3; border-top: 1px solid var(--roster-2); }
 	.kaki .nama { margin-bottom: 0.4rem; color: #fff; font-weight: 680; font-stretch: 108%; }
 	.kaki p { max-width: 40rem; }
+	.kaki .privasi { margin-top: 0.8rem; font-size: 0.9em; }
 	.kaki ul { display: flex; flex-wrap: wrap; gap: 0 1.6rem; margin-top: 0.8rem; }
 	.kaki a { display: inline-flex; align-items: center; min-height: 2.75rem; color: #fff; }
 

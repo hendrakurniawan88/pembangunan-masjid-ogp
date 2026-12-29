@@ -89,7 +89,7 @@ Donations and expenses carry a server-generated `id` in the form, so a double su
 
 ## 5. Security
 
-Email code login (sibling pattern: HMAC-hashed codes, 10 min, 5 attempts, limits per email and IP together, 30 codes a day per email from all IPs, and a limit per IP, same reply for unknown emails), HttpOnly session cookie scoped to `/admin`, SvelteKit origin check for CSRF, hash CSP without third-party origins, `x-frame-options: DENY`, parameterized SQL only, `no-store` + `noindex` on admin. Bank/QRIS changes email all admins.
+Email code login (sibling pattern: HMAC-hashed codes, 10 min, 5 attempts, limits per email and IP together, 30 codes a day per email from all IPs, and a limit per IP, same reply for unknown emails), HttpOnly session cookie scoped to `/admin`, SvelteKit origin check for CSRF, hash CSP whose only third-party origins are the Google Analytics ones on public pages (none on `/admin`), `x-frame-options: DENY`, parameterized SQL only, `no-store` + `noindex` on admin. Bank/QRIS changes email all admins.
 
 ## 6. Design
 

@@ -35,7 +35,7 @@
 				<div>
 					<h3>Cara laporan disampaikan</h3>
 					<ul>{#each content.reporting as r, i (i)}<li>{r}</li>{/each}</ul>
-					{#if content.reportUrl}<a class="tautan-baris" href={content.reportUrl} target="_blank" rel="noopener noreferrer">Laporan daring milik panitia (situs lain)</a>{/if}
+					{#if content.reportUrl}<a class="tautan-baris" href={content.reportUrl} data-lacak="laporan" data-konten="laporan-daring" target="_blank" rel="noopener noreferrer">Laporan daring milik panitia (situs lain)</a>{/if}
 				</div>
 			{/if}
 		</div>

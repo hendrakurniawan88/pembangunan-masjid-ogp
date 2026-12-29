@@ -31,14 +31,14 @@
 			<div class="foto">
 				{#each u.photos.slice(1) as f, i (i)}
 					<figure>
-						<a href={f.src} aria-label="Perbesar foto{f.alt ? `: ${f.alt}` : ''}"><img src={f.src} srcset="{f.srcSmall} 640w, {f.src} 1600w" sizes="(min-width: 48em) 36rem, 100vw" width={f.width} height={f.height} loading="lazy" alt={f.alt} /></a>
+						<a href={f.src} data-lacak="foto" data-konten={f.alt || u.title} aria-label="Perbesar foto{f.alt ? `: ${f.alt}` : ''}"><img src={f.src} srcset="{f.srcSmall} 640w, {f.src} 1600w" sizes="(min-width: 48em) 36rem, 100vw" width={f.width} height={f.height} loading="lazy" alt={f.alt} /></a>
 						{#if keterangan(f.alt)}<figcaption class="kecil redup">{f.alt}</figcaption>{/if}
 					</figure>
 				{/each}
 			</div>
 		{/if}
 		<div class="aksi jangan-cetak">
-			<a class="tombol" href="/#donasi">Donasi sekarang</a>
+			<a class="tombol" href="/#donasi" data-lacak="ajakan" data-konten="kabar">Donasi sekarang</a>
 			<Bagikan {path} title={u.title} text={`${u.title}. Kabar pembangunan Masjid MAAR 3:`} />
 		</div>
 	</article>

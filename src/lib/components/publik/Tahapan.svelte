@@ -51,7 +51,7 @@
 					{const adaCatatan = $derived(!gagal && (p.startedOn || p.finishedOn || p.note))}
 					<li class={gagal ? '' : p.status}>
 						{#if p.items.length || p.goal || adaCatatan}
-							<details>
+							<details data-lacak="tahapan" data-konten={p.title}>
 								<summary class="baris">
 									{@render ringkasan(p, i)}
 									<span class="buka" aria-hidden="true"></span>

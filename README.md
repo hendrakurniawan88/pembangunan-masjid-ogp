@@ -71,6 +71,23 @@ Menambah atau mencabut admin: ubah `ADMIN_EMAILS`, lalu deploy ulang. Setelah `d
 **Mengubah tabel yang sudah ada:** `create table if not exists` tidak menambah kolom ke tabel lama. Tulis juga
 `alter table ... add column if not exists ...` di `db/schema.sql`, seperti petunjuk di awal berkas itu.
 
+## Analitik (Google Analytics lewat Firebase)
+
+Hanya halaman warga di `pembangunan.masjidogp.or.id` yang dihitung. Admin, komputer sendiri, dan pratinjau Vercel tidak.
+Semua acara membawa `content_type` dan `content_id`; kodenya di `src/lib/analitik.ts` dan `src/lib/components/publik/Analitik.svelte`.
+
+| Acara | Kapan | Contoh `content_id` |
+| --- | --- | --- |
+| `page_view` | Halaman dibuka | |
+| `section_view` | Bagian berada di tengah layar minimal 2 detik | `anggaran`, `donasi`, `buku-kas` |
+| `select_content` | Tanya jawab, RAB, atau tahapan dibuka; gambar, saringan, atau kontak ditekan | judul pertanyaan, `denah-1` |
+| `donation_cta` | Tombol ajakan donasi ditekan | `hero`, `bilah-ponsel`, `kabar` |
+| `donation_intent` | Salin rekening, Kitabisa, paket, atau konfirmasi WhatsApp ditekan | `salin-rekening`, `paket: Wakaf Karpet` |
+| `share` | Tombol bagikan ditekan | `/kabar/...` |
+
+Untuk mencatat elemen baru, beri `data-lacak="jenis" data-konten="isi"`. **Jangan** isi dengan nama orang, nomor telepon, atau
+nomor rekening. `donation_intent` adalah niat, bukan donasi yang diterima; angka donasi tetap dari buku kas.
+
 ## Sebelum situs dibuka
 
 - [ ] Bendahara mengisi nomor rekening dan QRIS, lalu mencocokkannya dengan buku rekening.

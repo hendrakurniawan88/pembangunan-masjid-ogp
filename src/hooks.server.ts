@@ -31,6 +31,9 @@ export const handle: Handle = async ({ event, resolve }) => {
 	if (isAdmin) {
 		response.headers.set('cache-control', 'no-store');
 		response.headers.set('x-robots-tag', 'noindex, nofollow');
+		// Admin tidak memakai analitik, jadi tidak boleh memuat apa pun dari luar.
+		const csp = response.headers.get('content-security-policy');
+		if (csp) response.headers.set('content-security-policy', csp.replace(/ https:\/\/[^\s;]+/g, ''));
 	}
 	return response;
 };

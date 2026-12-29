@@ -19,7 +19,7 @@
 		{#if budget.length}
 			<div class="kelompok">
 				{#each budget as g (g.id)}
-					<details>
+					<details data-lacak="anggaran" data-konten={g.title}>
 						<summary>
 							<span class="nama">{g.title}</span>
 							<span class="angka nilai">{rupiah(g.total)}</span>
