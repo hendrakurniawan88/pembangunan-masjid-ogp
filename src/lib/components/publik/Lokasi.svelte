@@ -11,7 +11,7 @@
 		<div>
 			<h2>{kontak.length ? 'Lokasi dan kontak' : 'Lokasi masjid'}</h2>
 			<address>{address}</address>
-			{#if mapsUrl}<a class="tombol garis" href={mapsUrl} target="_blank" rel="noopener noreferrer">Buka di Google Maps</a>{/if}
+			{#if mapsUrl}<a class="tombol garis" href={mapsUrl} data-lacak="kontak" data-konten="peta" target="_blank" rel="noopener noreferrer">Buka di Google Maps</a>{/if}
 		</div>
 		{#if kontak.length}
 			<div>
@@ -20,7 +20,7 @@
 					{#each kontak as c, i (i)}
 						<li>
 							<p><strong>{c.name}</strong>{#if c.role}<br />{c.role}{/if}</p>
-							<a class="tautan-baris angka" href={waLink(c.phone)} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp {c.name}, {c.phone}">WhatsApp {c.phone}</a>
+							<a class="tautan-baris angka" href={waLink(c.phone)} data-lacak="kontak" data-konten="whatsapp" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp {c.name}, {c.phone}">WhatsApp {c.phone}</a>
 						</li>
 					{/each}
 				</ul>

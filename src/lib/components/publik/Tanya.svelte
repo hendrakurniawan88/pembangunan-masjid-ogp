@@ -11,7 +11,7 @@
 			<h2>Pertanyaan yang sering diajukan</h2>
 			<div>
 				{#each faq as f, i (i)}
-					<details>
+					<details data-lacak="tanya" data-konten={f.q}>
 						<summary>{f.q}</summary>
 						<div class="prosa">{#each paragraf(f.a) as p, n (n)}<p>{p}</p>{/each}</div>
 					</details>

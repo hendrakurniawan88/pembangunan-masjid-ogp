@@ -69,6 +69,17 @@ describe('gerbang admin', () => {
 		for (const handler of handlers)
 			for (const id of ['baru', randomUUID()]) expect(await run(handler, event({ admin: null, params: { id } }))).toMatchObject({ status: 401 });
 	});
+	it('halaman admin tidak boleh memuat apa pun dari Google', async () => {
+		const { handle } = await import('../src/hooks.server.ts');
+		const csp = "script-src 'self' https://www.googletagmanager.com 'sha256-x='; connect-src 'self' https://*.google-analytics.com; object-src 'none'";
+		const buka = async (id: string) => {
+			const e = { ...event({ admin: null }), route: { id }, url: new URL(`https://situs.test${id}`), cookies: { get: () => undefined } };
+			const r = await handle({ event: e, resolve: async () => new Response('', { headers: { 'content-security-policy': csp } }) } as never);
+			return r.headers.get('content-security-policy');
+		};
+		expect(await buka('/admin/masuk')).toBe("script-src 'self' 'sha256-x='; connect-src 'self'; object-src 'none'");
+		expect(await buka('/')).toBe(csp);
+	});
 	it('hook mengarahkan ke halaman masuk, menolak sesi tak sah, dan memasang header', async () => {
 		const { handle } = await import('../src/hooks.server.ts');
 		const go = (id: string, token?: string, origin = 'http://localhost') => {

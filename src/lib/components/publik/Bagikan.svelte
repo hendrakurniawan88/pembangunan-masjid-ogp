@@ -18,4 +18,4 @@
 	}
 </script>
 
-<a class="tombol garis" href={wa} target="_blank" rel="noopener noreferrer" onclick={bagikan}>Bagikan kepada keluarga dan teman</a>
+<a class="tombol garis" href={wa} target="_blank" rel="noopener noreferrer" data-lacak="bagikan" data-konten={path} onclick={bagikan}>Bagikan kepada keluarga dan teman</a>

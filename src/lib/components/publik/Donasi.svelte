@@ -30,7 +30,7 @@
 		<div class="blok">
 			<h3>Kitabisa</h3>
 			<ul class="tautan">
-				{#each donation.kitabisa as k, i (i)}<li><a class={["tombol", { garis: donation.accountNumber }]} href={k.url} target="_blank" rel="noopener noreferrer">{k.label}</a></li>{/each}
+				{#each donation.kitabisa as k, i (i)}<li><a class={["tombol", { garis: donation.accountNumber }]} href={k.url} data-lacak="donasi" data-konten="kitabisa: {k.label}" target="_blank" rel="noopener noreferrer">{k.label}</a></li>{/each}
 			</ul>
 			<p class="kecil redup">Tombol membuka halaman Kitabisa.</p>
 		</div>
@@ -52,7 +52,7 @@
 				{#if donation.accountNumber}
 					<p>{donation.bank}</p>
 					<p class="nomor angka" bind:this={nomor}>{kelompokRekening(donation.accountNumber)}</p>
-					<button type="button" class="tombol" onclick={salinNomor}>{salin === 'ya' ? 'Nomor tersalin' : 'Salin nomor'}</button>
+					<button type="button" class="tombol" data-lacak="donasi" data-konten="salin-rekening" onclick={salinNomor}>{salin === 'ya' ? 'Nomor tersalin' : 'Salin nomor'}</button>
 					<p class="hasil" aria-live="polite">
 						{#if salin === 'ya'}Nomor rekening sudah disalin. Tempelkan di aplikasi bank.{:else if salin === 'gagal'}Tidak dapat menyalin otomatis. Nomor sudah dipilih; tekan lama lalu pilih Salin.{/if}
 					</p>
@@ -87,7 +87,7 @@
 					<ul class="tautan">
 						{#each kontak as c, i (i)}
 							<li>
-								<a class="tombol garis" href={waLink(c.phone, donation.confirmMessage)} target="_blank" rel="noopener noreferrer">WhatsApp {c.name}{c.role ? `, ${c.role}` : ''}</a>
+								<a class="tombol garis" href={waLink(c.phone, donation.confirmMessage)} data-lacak="donasi" data-konten="konfirmasi-whatsapp" target="_blank" rel="noopener noreferrer">WhatsApp {c.name}{c.role ? `, ${c.role}` : ''}</a>
 							</li>
 						{/each}
 					</ul>
@@ -111,9 +111,9 @@
 							<p class="harga angka">{harga(p)}</p>
 							{#if p.description}<p class="ket">{p.description}</p>{/if}
 							{#if kontak[0]}
-								<a href={waLink(kontak[0].phone, pesanPaket(p))} target="_blank" rel="noopener noreferrer" aria-label="Konfirmasi {p.name} lewat WhatsApp">Konfirmasi paket ini</a>
+								<a href={waLink(kontak[0].phone, pesanPaket(p))} data-lacak="donasi" data-konten="paket: {p.name}" target="_blank" rel="noopener noreferrer" aria-label="Konfirmasi {p.name} lewat WhatsApp">Konfirmasi paket ini</a>
 							{:else}
-								<a href="#cara-donasi" aria-label="Cara berdonasi untuk {p.name}">Cara berdonasi</a>
+								<a href="#cara-donasi" data-lacak="donasi" data-konten="paket: {p.name}" aria-label="Cara berdonasi untuk {p.name}">Cara berdonasi</a>
 							{/if}
 						</li>
 					{/each}

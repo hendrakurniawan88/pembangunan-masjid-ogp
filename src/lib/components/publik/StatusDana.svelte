@@ -41,7 +41,7 @@
 			{/if}
 		</div>
 		<div class="aksi jangan-cetak">
-			<a class="tombol" href="#donasi">Cara berdonasi</a>
+			<a class="tombol" href="#donasi" data-lacak="ajakan" data-konten="status-dana">Cara berdonasi</a>
 			<a class="laporan" href="/laporan">Laporan dana <span aria-hidden="true">→</span></a>
 			{#if !funds}<a class="laporan" href="#anggaran">Rincian RAB <span aria-hidden="true">↓</span></a>{/if}
 		</div>

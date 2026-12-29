@@ -82,7 +82,7 @@
 		<section aria-labelledby="buku-kas" class="pisah">
 			<h2 id="buku-kas">Buku kas</h2>
 			<nav class="saring jangan-cetak" aria-label="Saring buku kas">
-				{#each saring as s (s.jenis)}<a href={alamat(s.jenis)} aria-current={data.jenis === s.jenis ? 'page' : undefined}>{s.label}</a>{/each}
+				{#each saring as s (s.jenis)}<a href={alamat(s.jenis)} data-lacak="buku-kas" data-konten={s.label} aria-current={data.jenis === s.jenis ? 'page' : undefined}>{s.label}</a>{/each}
 			</nav>
 			{#if data.ledger.rows.length}
 				<p class="kecil redup jumlah">

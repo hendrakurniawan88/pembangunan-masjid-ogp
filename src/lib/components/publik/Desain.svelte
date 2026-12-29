@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { catat } from '#lib/analitik.ts';
+
 	interface Gambar { file: string; w: number; h: number; teks: string }
 	const pandangan = [
 		{ file: 'perspektif-kiri', nama: 'Kiri depan', w: 1600, h: 973, teks: 'Menara, dinding tanaman rambat, dan serambi bertiang di sisi kiri masjid.' },
@@ -31,6 +33,7 @@
 		awalSentuh = undefined;
 		if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5) {
 			indeks = (indeks + (dx < 0 ? 1 : -1) + pandangan.length) % pandangan.length;
+			catat('desain', pandangan[indeks].nama);
 		}
 	}
 	const tampak: Gambar[] = [
@@ -47,7 +50,7 @@
 
 {#snippet gambar(g: Gambar, sizes: string)}
 	<figure class={g.file}>
-		<a href="/desain/{g.file}-1600.webp" aria-label="Perbesar gambar: {g.teks}">
+		<a href="/desain/{g.file}-1600.webp" data-lacak="gambar" data-konten={g.file} aria-label="Perbesar gambar: {g.teks}">
 			<img src="/desain/{g.file}-1600.webp" srcset="/desain/{g.file}-800.webp 800w, /desain/{g.file}-1600.webp {g.w}w" {sizes} width={g.w} height={g.h} loading="lazy" alt="Gambar rancangan. {g.teks}" />
 		</a>
 		<figcaption>{g.teks}</figcaption>
@@ -69,7 +72,7 @@
 				</div>
 				<figcaption>
 					<span aria-live="polite">{aktif.teks}</span>
-					<a href="/desain/{aktif.file}-1600.webp" aria-label="Perbesar gambar {aktif.nama.toLowerCase()}">Perbesar <span aria-hidden="true">↗</span></a>
+					<a href="/desain/{aktif.file}-1600.webp" data-lacak="gambar" data-konten={aktif.file} aria-label="Perbesar gambar {aktif.nama.toLowerCase()}">Perbesar <span aria-hidden="true">↗</span></a>
 				</figcaption>
 			</figure>
 			<div class="pilihan">
@@ -77,7 +80,7 @@
 				<ul aria-label="Pilih sudut pandang rancangan">
 					{#each pandangan as g, i (g.file)}
 						<li>
-							<a href="/desain/{g.file}-1600.webp" onclick={(e) => pilih(e, i)} aria-current={indeks === i ? 'true' : undefined}>
+							<a href="/desain/{g.file}-1600.webp" data-lacak="desain" data-konten={g.nama} onclick={(e) => pilih(e, i)} aria-current={indeks === i ? 'true' : undefined}>
 								<img src="/desain/{g.file}-800.webp" width={g.w} height={g.h} loading="lazy" alt="" />
 								<span>{g.nama}</span>
 							</a>
@@ -96,7 +99,7 @@
 			<div class="denah">
 				<h3>Denah {d.nama.toLowerCase()}</h3>
 				<div class="gulir">
-					<a href="/desain/{d.file}-1600.webp" aria-label="Perbesar denah {d.nama.toLowerCase()}">
+					<a href="/desain/{d.file}-1600.webp" data-lacak="gambar" data-konten={d.file} aria-label="Perbesar denah {d.nama.toLowerCase()}">
 						<img src="/desain/{d.file}-1600.webp" srcset="/desain/{d.file}-800.webp 800w, /desain/{d.file}-1600.webp 1600w" sizes="(min-width: 62em) 48rem, (min-width: 40em) 100vw, 36rem" width="1600" height={d.h} loading="lazy" alt="Denah {d.nama.toLowerCase()} dengan nomor ruang; artinya ada di daftar keterangan" />
 					</a>
 				</div>

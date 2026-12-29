@@ -76,7 +76,7 @@
 			<h1>{title}</h1>
 			<p>{lead}</p>
 			<div class="aksi">
-				<a class="tombol utama" href="#donasi">Donasi sekarang</a>
+				<a class="tombol utama" href="#donasi" data-lacak="ajakan" data-konten="hero">Donasi sekarang</a>
 				<a class="tombol garis" href="#tahapan">Lihat rencana pembangunan</a>
 			</div>
 		</div>

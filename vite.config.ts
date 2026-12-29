@@ -10,11 +10,19 @@ export default defineConfig({
 				mode: 'hash',
 				directives: {
 					'default-src': ['self'],
-					'script-src': ['self'],
+					// Alamat Google hanya untuk analitik; hooks.server.ts membuangnya dari halaman admin.
+					'script-src': ['self', 'https://www.googletagmanager.com'],
 					'style-src': ['self', 'unsafe-inline'],
-					'img-src': ['self', 'data:', 'blob:'],
+					'img-src': ['self', 'data:', 'blob:', 'https://*.google-analytics.com', 'https://www.googletagmanager.com'],
 					'font-src': ['self', 'data:'],
-					'connect-src': ['self'],
+					'connect-src': [
+						'self',
+						'https://firebase.googleapis.com',
+						'https://firebaseinstallations.googleapis.com',
+						'https://*.google-analytics.com',
+						'https://*.analytics.google.com',
+						'https://www.googletagmanager.com'
+					],
 					'object-src': ['none'],
 					'base-uri': ['self'],
 					'form-action': ['self'],
