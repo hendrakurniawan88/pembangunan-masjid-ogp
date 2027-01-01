@@ -2,7 +2,7 @@
 	import type { Snippet } from 'svelte';
 	import { page } from '$app/state';
 	import { asset } from '$app/paths';
-	import { afterNavigate } from '$app/navigation';
+	import { beforeNavigate } from '$app/navigation';
 	import '#lib/components/admin/admin.css';
 
 	let { data, children }: { data: { admin: string | null }; children: Snippet } = $props();
@@ -30,9 +30,11 @@
 	const aktif = (href: string) => (href === '/admin' ? jalur === href : jalur === href || jalur.startsWith(`${href}/`));
 
 	let laci = $state<HTMLElement>();
-	afterNavigate(() => {
-		if (laci?.matches(':popover-open')) laci.hidePopover();
+	// Ditutup saat mulai berpindah, supaya garis kemajuan di belakangnya terlihat. Saat keluar tetap terbuka: statusnya ada di tombol.
+	beforeNavigate(({ willUnload }) => {
+		if (!willUnload && laci?.matches(':popover-open')) laci.hidePopover();
 	});
+	let keluar = $state(false);
 </script>
 
 <svelte:head>
@@ -64,9 +66,9 @@
 				{/each}
 			</nav>
 			<a class="situs-laci" href="/" target="_blank">Lihat situs</a>
-			<form method="POST" action="/admin?/keluar">
+			<form method="POST" action="/admin?/keluar" onsubmit={() => (keluar = true)}>
 				<span>Masuk sebagai {data.admin}</span>
-				<button type="submit">Keluar</button>
+				<button type="submit" disabled={keluar} data-sibuk={keluar || undefined}>{keluar ? 'Keluar…' : 'Keluar'}</button>
 			</form>
 		</div>
 	{/if}

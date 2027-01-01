@@ -64,6 +64,14 @@ a:hover { color: var(--bata-tua); }
 }
 .tombol:hover { background: var(--bata-tua); border-color: var(--bata-tua); color: #fff; }
 .tombol:disabled { opacity: 0.6; cursor: progress; }
+/* Sedang menunggu server: lingkaran berputar di depan tulisan tombol atau tautan. */
+[data-sibuk]::before {
+	content: ''; display: inline-block; flex: none; width: 1em; height: 1em; margin-right: 0.5em; vertical-align: -0.12em;
+	border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: putar 0.8s linear infinite;
+}
+.tombol[data-sibuk]::before { margin-right: 0; } /* .tombol sudah memberi jarak lewat gap */
+@keyframes putar { to { rotate: 1turn; } }
+@media (prefers-reduced-motion: reduce) { [data-sibuk]::before { animation: none !important; } }
 .tombol.garis { background: transparent; border-color: currentColor; color: var(--tinta); }
 .tombol.garis:hover { background: var(--beton-2); color: var(--tinta); }
 

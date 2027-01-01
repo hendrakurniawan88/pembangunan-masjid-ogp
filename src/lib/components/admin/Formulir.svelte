@@ -63,7 +63,7 @@
 		</div>
 	{/if}
 	<div class={['kaki', { lengket }]}>
-		<button class={['tombol', tenang && !berubah ? 'garis' : gaya]} disabled={busy}>{busy ? sibuk : tombol}</button>
+		<button class={['tombol', tenang && !berubah ? 'garis' : gaya]} disabled={busy} data-sibuk={busy || undefined}>{busy ? sibuk : tombol}</button>
 		{@render samping?.()}
 		{#if berubah && !busy && gaya === 'utama'}<span class="belum">Belum disimpan</span>{/if}
 	</div>
