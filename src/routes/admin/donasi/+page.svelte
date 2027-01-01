@@ -5,6 +5,7 @@
 	import Pesan from '#lib/components/admin/Pesan.svelte';
 	import PilihBulan from '#lib/components/admin/PilihBulan.svelte';
 	import Tabel from '#lib/components/admin/Tabel.svelte';
+	import Unduh from '#lib/components/admin/Unduh.svelte';
 
 	type Filter = { cari: string; bulan: string; cara: string; status: string };
 	let { data }: { data: { list: PagedMoney<Donation>; filter: Filter } } = $props();
@@ -46,7 +47,7 @@
 		<span>{f.status === 'batal' ? 'Dibatalkan, tidak dihitung' : 'Jumlah tanpa yang dibatalkan'}: <span class="nominal">{rupiah(data.list.sum)}</span></span>
 		<span>{angka(data.list.total)} catatan</span>
 		{#if disaring}<a href="/admin/donasi">Hapus saringan</a>{/if}
-		<a class="ujung" href="/admin/donasi/ekspor{kueri ? `?${kueri}` : ''}" download data-sveltekit-reload>Unduh CSV</a>
+		<Unduh class="ujung" href="/admin/donasi/ekspor{kueri ? `?${kueri}` : ''}" jenis="text/csv" nama="donasi.csv" label="Unduh CSV" />
 	</div>
 	<Tabel kolom={['Tanggal', 'Donatur', 'Cara', 'Paket', 'Jumlah']} kanan={['Jumlah']} rows={data.list.rows} batal={(d) => !!d.voidedAt}>
 		{#snippet sel(d)}

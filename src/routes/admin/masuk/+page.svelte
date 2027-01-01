@@ -2,15 +2,16 @@
 	import { enhance } from '$app/forms';
 
 	let { data, form }: { data: { ready: boolean; waiting: boolean }; form: { message?: string } | null } = $props();
-	let busy = $state(false);
+	/** Aksi yang sedang dikirim, supaya hanya tombolnya yang berputar. */
+	let busy = $state('');
 	let gangguan = $state('');
-	const tunggu = enhance(() => {
-		busy = true;
+	const tunggu = enhance(({ action }) => {
+		busy = action.search;
 		gangguan = '';
 		return async ({ update, result }) => {
 			if (result.type === 'error') gangguan = 'Tidak tersambung ke server. Periksa sinyal, lalu coba lagi.';
 			else await update({ reset: false });
-			busy = false;
+			busy = '';
 		};
 	});
 	const fokus = (el: HTMLElement) => el.focus();
@@ -31,9 +32,9 @@
 				<label for="kode">Kode dari email</label>
 				<input id="kode" name="kode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]*" maxlength="7" required aria-describedby={pesan ? 'pesan-masuk' : undefined} {@attach (el) => { if (!pesan) el.focus(); }} />
 			</div>
-			<button class="tombol" disabled={busy}>{busy ? 'Memeriksa…' : 'Masuk'}</button>
+			<button class="tombol" disabled={!!busy} data-sibuk={busy === '?/periksa' || undefined}>{busy === '?/periksa' ? 'Memeriksa…' : 'Masuk'}</button>
 		</form>
-		<form method="POST" action="?/ulang" {@attach tunggu}><button class="tombol garis kecil" disabled={busy}>Minta kode baru atau ganti email</button></form>
+		<form method="POST" action="?/ulang" {@attach tunggu}><button class="tombol garis kecil" disabled={!!busy} data-sibuk={busy === '?/ulang' || undefined}>{busy === '?/ulang' ? 'Menyiapkan…' : 'Minta kode baru atau ganti email'}</button></form>
 	{:else}
 		<p>Masukkan email admin Anda. Kami kirim kode 6 angka ke email itu, jadi tidak perlu kata sandi.</p>
 		<form class="susun" method="POST" action="?/kirim" {@attach tunggu}>
@@ -41,7 +42,7 @@
 				<label for="email">Email</label>
 				<input id="email" name="email" type="email" autocomplete="email" required aria-describedby={pesan ? 'pesan-masuk' : undefined} />
 			</div>
-			<button class="tombol" disabled={busy}>{busy ? 'Mengirim…' : 'Kirim kode'}</button>
+			<button class="tombol" disabled={!!busy} data-sibuk={!!busy || undefined}>{busy ? 'Mengirim…' : 'Kirim kode'}</button>
 		</form>
 	{/if}
 </section>

@@ -129,7 +129,7 @@
 				{/each}
 			</ul>
 			{#if sibuk}<progress max={jumlah} value={ke - 1} aria-label="Kemajuan unggah foto"></progress>{/if}
-			<button class="tombol" disabled={sibuk}><span aria-live="polite">{sibuk ? `Mengunggah ${ke} dari ${jumlah}…` : `Unggah ${antre.length} foto`}</span></button>
+			<button class="tombol" disabled={sibuk} data-sibuk={sibuk || undefined}><span aria-live="polite">{sibuk ? `Mengunggah ${ke} dari ${jumlah}…` : `Unggah ${antre.length} foto`}</span></button>
 		{/if}
 	</form>
 {:else}
