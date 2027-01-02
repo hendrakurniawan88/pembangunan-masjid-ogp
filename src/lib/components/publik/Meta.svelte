@@ -5,10 +5,12 @@
 
 <script lang="ts">
 	import { page } from '$app/state';
+	import { alamatBahasa, BAHASA, SEMUA_BAHASA } from '#lib/bahasa.ts';
+	import { bahasa, t } from '#lib/terjemah.ts';
 	import type { ShareCard } from '#lib/types.ts';
 
 	/** Jangan masukkan jumlah dana ke judul atau deskripsi: pratinjau WhatsApp disimpan lama. Di gambar kartu, angka selalu bertanggal. */
-	let { path, title, description, card = null, type = 'website', published = '', section = '', noindex = false }: {
+	let { path, title, description, card = null, type = 'website', published = '', section = '', noindex = false, asli = false }: {
 		path: string;
 		title: string;
 		description: string;
@@ -18,15 +20,18 @@
 		published?: string;
 		section?: string;
 		noindex?: boolean;
+		/** Isinya hanya ada dalam bahasa Indonesia (kabar): mesin pencari diarahkan ke halaman aslinya. */
+		asli?: boolean;
 	} = $props();
 
 	/** Dari alamat yang sedang dibuka: domain yang belum aktif membuat WhatsApp gagal mengambil gambar. */
 	const asal = $derived(page.url.origin);
-	const url = $derived(asal + path);
+	const url = $derived(asal + alamatBahasa(asli ? 'id' : bahasa(), path));
 	const image = $derived(
-		card
+		// Tulisan pada kartu berbahasa Indonesia; bahasa lain memakai gambar tanpa tulisan.
+		card && (asli || bahasa() === 'id')
 			? { url: asal + card.src, alt: card.alt }
-			: { url: `${asal}/og.jpg`, alt: 'Ilustrasi desain Masjid MAAR 3 dua lantai dengan menara, dinding roster hitam, dan bata' }
+			: { url: `${asal}/og.jpg`, alt: t('Ilustrasi desain Masjid MAAR 3 dua lantai dengan menara, dinding roster hitam, dan bata') }
 	);
 </script>
 
@@ -34,9 +39,13 @@
 	<title>{title}</title>
 	<meta name="description" content={description} />
 	{#if noindex}<meta name="robots" content="noindex" />{:else}<link rel="canonical" href={url} />{/if}
+	{#if !noindex && !asli}
+		{#each SEMUA_BAHASA as b (b)}<link rel="alternate" hreflang={BAHASA[b].tag} href={asal + alamatBahasa(b, path)} />{/each}
+		<link rel="alternate" hreflang="x-default" href={asal + path} />
+	{/if}
 	<meta property="og:type" content={type} />
-	<meta property="og:locale" content="id_ID" />
-	<meta property="og:site_name" content={NAMA} />
+	<meta property="og:locale" content={BAHASA[asli ? 'id' : bahasa()].og} />
+	<meta property="og:site_name" content={t(NAMA)} />
 	<meta property="og:title" content={title} />
 	<meta property="og:description" content={description} />
 	<meta property="og:url" content={url} />

@@ -2,12 +2,13 @@
 	import { page } from '$app/state';
 	import Kerangka from '#lib/components/publik/Kerangka.svelte';
 	import Meta from '#lib/components/publik/Meta.svelte';
+	import { t, tautan } from '#lib/terjemah.ts';
 
 	const hilang = $derived(page.status === 404);
-	const judul = $derived(hilang ? 'Halaman ini tidak ditemukan' : 'Halaman ini belum dapat dibuka');
+	const judul = $derived(hilang ? t('Halaman ini tidak ditemukan') : t('Halaman ini belum dapat dibuka'));
 </script>
 
-<Meta path={page.url.pathname} title={judul} description="Kembali ke halaman utama Pembangunan Masjid MAAR 3." noindex />
+<Meta path={page.url.pathname} title={judul} description={t('Kembali ke halaman utama Pembangunan Masjid MAAR 3.')} noindex />
 
 <Kerangka>
 	<div class="bagian">
@@ -15,14 +16,14 @@
 			<h1>{judul}</h1>
 			<p class="pengantar">
 				{#if hilang}
-					Mungkin tautannya kurang lengkap atau halamannya sudah dipindahkan.
+					{t('Mungkin tautannya kurang lengkap atau halamannya sudah dipindahkan.')}
 				{:else}
-					Mohon maaf, sedang ada gangguan di situs kami. Silakan coba lagi beberapa saat lagi.
+					{t('Mohon maaf, sedang ada gangguan di situs kami. Silakan coba lagi beberapa saat lagi.')}
 				{/if}
 			</p>
 			<div class="aksi">
-				<a class="tombol" href="/">Ke halaman utama</a>
-				<a class="tombol garis" href="/laporan">Lihat laporan dana</a>
+				<a class="tombol" href={tautan('/')}>{t('Ke halaman utama')}</a>
+				<a class="tombol garis" href={tautan('/laporan')}>{t('Lihat laporan dana')}</a>
 			</div>
 		</div>
 	</div>

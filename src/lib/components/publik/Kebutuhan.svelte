@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { angka, paragraf } from '#lib/format.ts';
+	import { paragraf } from '#lib/format.ts';
+	import { angka, latin, t } from '#lib/terjemah.ts';
 	import type { SiteContent } from '#lib/types.ts';
 	import Kutipan from './Kutipan.svelte';
 
@@ -50,9 +51,9 @@
 <section class="bagian" id="kebutuhan">
 	<div class="lebar tata">
 		<div class="teks">
-			<h2>Ruang shalat sudah tidak mencukupi</h2>
+			<h2>{t('Ruang shalat sudah tidak mencukupi')}</h2>
 			<div class="prosa">
-				{#each paragraf(content.need) as p, i (i)}<p>{p}</p>{/each}
+				{#each paragraf(content.need) as p, i (i)}<p>{t(p)}</p>{/each}
 			</div>
 		</div>
 		<figure class="foto">
@@ -63,24 +64,24 @@
 				width="765"
 				height="574"
 				loading="lazy"
-				alt="Jamaah bersujud dalam barisan panjang di lapangan depan masjid karena ruang di dalam sudah penuh"
+				alt={t('Jamaah bersujud dalam barisan panjang di lapangan depan masjid karena ruang di dalam sudah penuh')}
 			/>
-			<figcaption class="kecil redup">Sebagian jamaah shalat di halaman luar Masjid MAAR 3.</figcaption>
+			<figcaption class="kecil redup">{t('Sebagian jamaah shalat di halaman luar Masjid MAAR 3.')}</figcaption>
 		</figure>
 	</div>
 
 	{#if content.capacityNow > 0 && content.capacityNew > 0}
 		<div class="lebar kapasitas">
-			<h3>Daya tampung, digambar sesuai skala</h3>
-			<p class="redup">Satu sajadah kecil mewakili {per === 1 ? 'satu' : angka(per)} jamaah.</p>
+			<h3>{t('Daya tampung, digambar sesuai skala')}</h3>
+			<p class="redup">{per === 1 ? t('Satu sajadah kecil mewakili satu jamaah.') : t('Satu sajadah kecil mewakili {n} jamaah.', { n: angka(per) })}</p>
 			<div class="banding">
-				<p><strong>±{angka(content.capacityNow)}</strong> jamaah saat ini, termasuk serambi utara dan selatan</p>
+				<p><strong>{latin(`±${angka(content.capacityNow)}`)}</strong> {t('jamaah saat ini, termasuk serambi utara dan selatan')}</p>
 				{@render shaf(`${uid}-a`, [{ dari: 0, sampai: kini, warna: '#353a41' }])}
-				<p><strong>±{angka(content.capacityNew)}</strong> jamaah direncanakan, dua lantai beserta serambi</p>
+				<p><strong>{latin(`±${angka(content.capacityNew)}`)}</strong> {t('jamaah direncanakan, dua lantai beserta serambi')}</p>
 				{@render shaf(`${uid}-b`, [{ dari: 0, sampai: Math.min(kini, baru), warna: '#353a41' }, { dari: Math.min(kini, baru), sampai: baru, warna: '#a5431c' }])}
 			</div>
 			{#if content.families > 0}
-				<p class="keluarga">Renovasi ini diharapkan memberi manfaat bagi <strong>±{angka(content.families)} kepala keluarga</strong> di perumahan.</p>
+				<p class="keluarga">{t('Renovasi ini diharapkan memberi manfaat bagi')} <strong>{latin(`±${angka(content.families)}`)} {t('kepala keluarga')}</strong> {t('di perumahan.')}</p>
 			{/if}
 		</div>
 	{/if}
@@ -100,13 +101,14 @@
 	.banding p { padding-top: 0.9rem; border-top: 1px solid var(--garis); }
 	.banding strong { font-size: 1.7rem; font-weight: 700; font-stretch: 108%; }
 	.banding svg { width: 100%; margin: 0.5rem 0 1.6rem; }
+	:global([dir='rtl']) .banding svg { transform: scaleX(-1); }
 	.keluarga { padding-top: 1.1rem; border-top: 1px solid var(--garis); font-size: 1.15em; }
 	.ayat { padding-block: clamp(2.6rem, 6vw, 5rem); background: var(--roster); color: #fff; }
 	.ayat .lebar { display: grid; }
 	.ayat :global(figure) { max-width: 54rem; }
 	@media (min-width: 62em) {
 		.tata { grid-template-columns: 1fr 1fr; align-items: start; }
-		.foto { margin-right: calc(-1 * max(var(--tepi), (100vw - var(--lebar)) / 2 - 1rem)); }
+		.foto { margin-inline-end: calc(-1 * max(var(--tepi), (100vw - var(--lebar)) / 2 - 1rem)); }
 		.banding { grid-template-columns: 15rem 1fr; column-gap: 2.5rem; }
 		.banding p { padding-top: 1.2rem; }
 		.banding svg { border-top: 1px solid var(--garis); padding-top: 1.2rem; margin: 0 0 1.6rem; }

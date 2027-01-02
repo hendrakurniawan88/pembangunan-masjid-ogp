@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { catat } from '#lib/analitik.ts';
+	import { t } from '#lib/terjemah.ts';
 
 	interface Gambar { file: string; w: number; h: number; teks: string }
 	const pandangan = [
@@ -43,46 +44,46 @@
 		{ file: 'tampak-samping-2', w: 1191, h: 1180, teks: 'Tampak samping, sisi seberang menara' }
 	];
 	const denah = [
-		{ file: 'denah-1', h: 866, nama: 'Lantai 1', isi: ['Pintu masuk utama', 'Tangga', 'Ramp (jalur landai)', 'Area shalat pria', 'Area shalat wanita', 'Mihrab', 'Tempat wudhu pria', 'Tempat wudhu wanita', 'Gudang', 'Serambi', 'Sekat yang dapat dipindah'] },
-		{ file: 'denah-2', h: 936, nama: 'Lantai 2', isi: ['Tangga', 'Area shalat pria', 'Ruang takmir/DKM', 'Menara', 'Tangki air', 'Void (ruang terbuka ke lantai bawah)', 'Atap Alderon'] }
+		{ file: 'denah-1', h: 866, nama: 'Denah lantai 1', isi: ['Pintu masuk utama', 'Tangga', 'Ramp (jalur landai)', 'Area shalat pria', 'Area shalat wanita', 'Mihrab', 'Tempat wudhu pria', 'Tempat wudhu wanita', 'Gudang', 'Serambi', 'Sekat yang dapat dipindah'] },
+		{ file: 'denah-2', h: 936, nama: 'Denah lantai 2', isi: ['Tangga', 'Area shalat pria', 'Ruang takmir/DKM', 'Menara', 'Tangki air', 'Void (ruang terbuka ke lantai bawah)', 'Atap Alderon'] }
 	];
 </script>
 
 {#snippet gambar(g: Gambar, sizes: string)}
 	<figure class={g.file}>
-		<a href="/desain/{g.file}-1600.webp" data-lacak="gambar" data-konten={g.file} aria-label="Perbesar gambar: {g.teks}">
-			<img src="/desain/{g.file}-1600.webp" srcset="/desain/{g.file}-800.webp 800w, /desain/{g.file}-1600.webp {g.w}w" {sizes} width={g.w} height={g.h} loading="lazy" alt="Gambar rancangan. {g.teks}" />
+		<a href="/desain/{g.file}-1600.webp" data-lacak="gambar" data-konten={g.file} aria-label={t('Perbesar gambar: {nama}', { nama: t(g.teks) })}>
+			<img src="/desain/{g.file}-1600.webp" srcset="/desain/{g.file}-800.webp 800w, /desain/{g.file}-1600.webp {g.w}w" {sizes} width={g.w} height={g.h} loading="lazy" alt={t('Gambar rancangan. {teks}', { teks: t(g.teks) })} />
 		</a>
-		<figcaption>{g.teks}</figcaption>
+		<figcaption>{t(g.teks)}</figcaption>
 	</figure>
 {/snippet}
 
 <section class="bagian putih" id="desain">
 	<div class="lebar">
 		<div class="kepala">
-			<h2>Rancangan masjid dua lantai</h2>
-			<p class="pengantar">Pelat beton putih, dinding roster hitam, bata, dan tanaman rambat. Area shalat berada di kedua lantai.</p>
+			<h2>{t('Rancangan masjid dua lantai')}</h2>
+			<p class="pengantar">{t('Pelat beton putih, dinding roster hitam, bata, dan tanaman rambat. Area shalat berada di kedua lantai.')}</p>
 		</div>
 		<div class="penampil">
 			<figure class="maket">
-				<div class="papan" role="group" aria-label="Sudut pandang rancangan masjid" ontouchstart={mulaiGeser} ontouchend={akhirGeser} ontouchcancel={() => (awalSentuh = undefined)}>
+				<div class="papan" role="group" aria-label={t('Sudut pandang rancangan masjid')} ontouchstart={mulaiGeser} ontouchend={akhirGeser} ontouchcancel={() => (awalSentuh = undefined)}>
 					{#key aktif.file}
-						<img class="lembar" src="/desain/{aktif.file}-800.webp" srcset="/desain/{aktif.file}-800.webp 800w, /desain/{aktif.file}-1600.webp 1600w" sizes="(min-width: 70em) 50rem, (min-width: 52em) 65vw, 90vw" width={aktif.w} height={aktif.h} loading="lazy" alt="Rancangan masjid dari sudut {aktif.nama.toLowerCase()}" />
+						<img class="lembar" src="/desain/{aktif.file}-800.webp" srcset="/desain/{aktif.file}-800.webp 800w, /desain/{aktif.file}-1600.webp 1600w" sizes="(min-width: 70em) 50rem, (min-width: 52em) 65vw, 90vw" width={aktif.w} height={aktif.h} loading="lazy" alt={t('Rancangan masjid dari sudut {nama}', { nama: t(aktif.nama).toLowerCase() })} />
 					{/key}
 				</div>
 				<figcaption>
-					<span aria-live="polite">{aktif.teks}</span>
-					<a href="/desain/{aktif.file}-1600.webp" data-lacak="gambar" data-konten={aktif.file} aria-label="Perbesar gambar {aktif.nama.toLowerCase()}">Perbesar <span aria-hidden="true">↗</span></a>
+					<span aria-live="polite">{t(aktif.teks)}</span>
+					<a href="/desain/{aktif.file}-1600.webp" data-lacak="gambar" data-konten={aktif.file} aria-label={t('Perbesar gambar: {nama}', { nama: t(aktif.nama) })}>{t('Perbesar')} <span aria-hidden="true">↗</span></a>
 				</figcaption>
 			</figure>
 			<div class="pilihan">
-				<h3>Sudut pandang</h3>
-				<ul aria-label="Pilih sudut pandang rancangan">
+				<h3>{t('Sudut pandang')}</h3>
+				<ul aria-label={t('Pilih sudut pandang rancangan')}>
 					{#each pandangan as g, i (g.file)}
 						<li>
 							<a href="/desain/{g.file}-1600.webp" data-lacak="desain" data-konten={g.nama} onclick={(e) => pilih(e, i)} aria-current={indeks === i ? 'true' : undefined}>
 								<img src="/desain/{g.file}-800.webp" width={g.w} height={g.h} loading="lazy" alt="" />
-								<span>{g.nama}</span>
+								<span>{t(g.nama)}</span>
 							</a>
 						</li>
 					{/each}
@@ -90,28 +91,28 @@
 			</div>
 		</div>
 
-		<h3>Tampak dari empat sisi</h3>
+		<h3>{t('Tampak dari empat sisi')}</h3>
 		<div class="deret tampak">
 			{#each tampak as g (g.file)}{@render gambar(g, '(min-width: 48em) 40vw, 80vw')}{/each}
 		</div>
 
 		{#each denah as d (d.file)}
 			<div class="denah">
-				<h3>Denah {d.nama.toLowerCase()}</h3>
+				<h3>{t(d.nama)}</h3>
 				<div class="gulir">
-					<a href="/desain/{d.file}-1600.webp" data-lacak="gambar" data-konten={d.file} aria-label="Perbesar denah {d.nama.toLowerCase()}">
-						<img src="/desain/{d.file}-1600.webp" srcset="/desain/{d.file}-800.webp 800w, /desain/{d.file}-1600.webp 1600w" sizes="(min-width: 62em) 48rem, (min-width: 40em) 100vw, 36rem" width="1600" height={d.h} loading="lazy" alt="Denah {d.nama.toLowerCase()} dengan nomor ruang; artinya ada di daftar keterangan" />
+					<a href="/desain/{d.file}-1600.webp" data-lacak="gambar" data-konten={d.file} aria-label={t('Perbesar gambar: {nama}', { nama: t(d.nama) })}>
+						<img src="/desain/{d.file}-1600.webp" srcset="/desain/{d.file}-800.webp 800w, /desain/{d.file}-1600.webp 1600w" sizes="(min-width: 62em) 48rem, (min-width: 40em) 100vw, 36rem" width="1600" height={d.h} loading="lazy" alt={t('{nama} dengan nomor ruang; artinya ada di daftar keterangan', { nama: t(d.nama) })} />
 					</a>
 				</div>
 				<div>
-					<p class="geser kecil redup">Geser denah ke samping untuk melihat seluruhnya.</p>
-					<ol aria-label="Keterangan nomor pada denah {d.nama.toLowerCase()}">
-						{#each d.isi as ruang, i (i)}<li><span aria-hidden="true">{i + 1}</span>{ruang}</li>{/each}
+					<p class="geser kecil redup">{t('Geser denah ke samping untuk melihat seluruhnya.')}</p>
+					<ol aria-label={t('Keterangan nomor: {nama}', { nama: t(d.nama) })}>
+						{#each d.isi as ruang, i (i)}<li><span aria-hidden="true">{i + 1}</span>{t(ruang)}</li>{/each}
 					</ol>
 				</div>
 			</div>
 		{/each}
-		<p class="kecil redup kredit">Seluruh ilustrasi menampilkan rancangan Wasath Architect.</p>
+		<p class="kecil redup kredit">{t('Seluruh ilustrasi menampilkan rancangan Wasath Architect.')}</p>
 	</div>
 </section>
 

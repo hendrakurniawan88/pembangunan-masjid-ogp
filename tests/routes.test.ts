@@ -80,6 +80,19 @@ describe('gerbang admin', () => {
 		expect(await buka('/admin/masuk')).toBe("script-src 'self' 'sha256-x='; connect-src 'self'; object-src 'none'");
 		expect(await buka('/')).toBe(csp);
 	});
+	it('hook menulis lang dan dir sesuai bahasa di alamat', async () => {
+		const { handle } = await import('../src/hooks.server.ts');
+		const buka = async (path: string) => {
+			let html = '';
+			const resolve = async (_: unknown, o: { transformPageChunk: (x: { html: string; done: boolean }) => string }) =>
+				new Response((html = o.transformPageChunk({ html: '<html lang="%bahasa%" dir="%arah%">', done: true })));
+			await handle({ event: { ...event({ admin: null }), route: { id: '/' }, url: new URL(path, 'http://localhost') }, resolve } as never);
+			return html;
+		};
+		expect(await buka('/')).toBe('<html lang="id" dir="ltr">');
+		expect(await buka('/en/laporan')).toBe('<html lang="en-US" dir="ltr">');
+		expect(await buka('/ar')).toBe('<html lang="ar" dir="rtl">');
+	});
 	it('hook mengarahkan ke halaman masuk, menolak sesi tak sah, dan memasang header', async () => {
 		const { handle } = await import('../src/hooks.server.ts');
 		const go = (id: string, token?: string, origin = 'http://localhost') => {

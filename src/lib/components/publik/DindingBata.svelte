@@ -17,7 +17,7 @@
 
 <script lang="ts">
 	import { onMount, tick } from 'svelte';
-	import { angka, persen, rupiah, rupiahRingkas, tanggal } from '#lib/format.ts';
+	import { angka, persen, rupiah, rupiahRingkas, t, tanggal } from '#lib/terjemah.ts';
 	import type { FundSummary } from '#lib/types.ts';
 
 	let { funds }: { funds: FundSummary | null } = $props();
@@ -64,21 +64,24 @@
 	});
 	const jeda = $derived(Math.min(190, 2400 / Math.max(1, blok.length)));
 	const uraian = $derived(funds && d
-		? `Per ${tanggal(funds.collectedAsOf)} terkumpul ${rupiah(funds.collected)}, setara ${angka(d.penuh)} bata penuh` +
-			`${d.sebagian > 0 ? ' dan sebagian bata berikutnya' : ''}, atau ${persen(funds.percent)} dari kebutuhan ${rupiah(funds.target)}.`
-		: 'Ilustrasi susunan bata merah.');
+		? t(d.sebagian > 0
+				? 'Per {tanggal} terkumpul {terkumpul}, setara {bata} bata penuh dan sebagian bata berikutnya, atau {persen} dari kebutuhan {target}.'
+				: 'Per {tanggal} terkumpul {terkumpul}, setara {bata} bata penuh, atau {persen} dari kebutuhan {target}.', {
+				tanggal: tanggal(funds.collectedAsOf), terkumpul: rupiah(funds.collected), bata: angka(d.penuh), persen: persen(funds.percent), target: rupiah(funds.target)
+			})
+		: t('Ilustrasi susunan bata merah.'));
 </script>
 
 <figure class="pameran">
 	<div class="judul">
-		<h3>{d ? 'Dinding bata donasi' : 'Bata pembangunan'}</h3>
+		<h3>{d ? t('Dinding bata donasi') : t('Bata pembangunan')}</h3>
 		<fieldset>
-			<legend class="hanya-pembaca">Sudut pandang bata</legend>
+			<legend class="hanya-pembaca">{t('Sudut pandang bata')}</legend>
 			<label><input class="hanya-pembaca" type="radio" name="{uid}-sudut" checked /><span>3D</span></label>
-			<label><input class="hanya-pembaca datar" type="radio" name="{uid}-sudut" /><span>Depan</span></label>
+			<label><input class="hanya-pembaca datar" type="radio" name="{uid}-sudut" /><span>{t('Depan')}</span></label>
 		</fieldset>
 	</div>
-	<div class="panggung">
+	<div class="panggung" dir="ltr">
 		{#if d && funds}
 			<div class={["dinding", fase]} bind:this={dinding} role="img" aria-label={uraian} style:--kolom={kolom + (baris > 1 ? 0.5 : 0)} style:--baris={baris}>
 				<svg class="rencana" viewBox="0 0 {(kolom + (baris > 1 ? 0.5 : 0)) * W} {baris * H}" aria-hidden="true">
@@ -121,12 +124,12 @@
 	<figcaption>
 		{#if d}
 			<div>
-				<p>Satu bata mewakili <strong>{rupiahRingkas(d.unit)}</strong>.</p>
-				<div class="legenda"><span>Dana terkumpul</span><span>Masih dibutuhkan</span></div>
+				<p>{t('Satu bata mewakili')} <strong>{rupiahRingkas(d.unit)}</strong>.</p>
+				<div class="legenda"><span>{t('Dana terkumpul')}</span><span>{t('Masih dibutuhkan')}</span></div>
 			</div>
-			{#if bergerak}<button type="button" class="jangan-cetak" onclick={ulangi}>Susun ulang</button>{/if}
+			{#if bergerak}<button type="button" class="jangan-cetak" onclick={ulangi}>{t('Susun ulang')}</button>{/if}
 		{:else}
-			<p>Ilustrasi bata merah untuk pembangunan masjid.</p>
+			<p>{t('Ilustrasi bata merah untuk pembangunan masjid.')}</p>
 		{/if}
 	</figcaption>
 </figure>

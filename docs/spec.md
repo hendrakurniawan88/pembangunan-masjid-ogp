@@ -61,6 +61,8 @@ Types are in `src/lib/types.ts`. All form actions return `ActionResult` (`{ save
 `Picture.src` = `/media/<id>/besar`, `srcSmall` = `/media/<id>/kecil`. Admin previews use `/admin/media/<id>`.
 Public pages: `cache-control: public, max-age=0, s-maxage=30, stale-while-revalidate=30`; `no-store` when the database failed.
 
+Languages: the public pages also exist under `/en`, `/nl` and `/ar` (`src/hooks.ts` reroutes them to the same routes; anything else under a prefix, including `/admin`, is 404). `src/routes/+layout.ts` loads only that language's dictionary; `t()` in `src/lib/terjemah.ts` looks up the exact Indonesian text and falls back to it. `<html lang dir>` is written in `hooks.server.ts`. Pages carry `hreflang` links; `/kabar/[slug]` has Indonesian content only, so its canonical is the Indonesian address. Other languages use `static/og.jpg` as share image, because the generated cards contain Indonesian text. Donor names are never looked up in the dictionary.
+
 ### Admin
 
 | Route | `data` | Actions and fields |

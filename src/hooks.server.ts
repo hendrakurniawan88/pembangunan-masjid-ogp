@@ -1,5 +1,6 @@
 import { error, redirect } from '@sveltejs/kit';
 import type { Handle } from '@sveltejs/kit/hooks';
+import { BAHASA, pisahBahasa } from '#lib/bahasa.ts';
 import { admin, logFailure } from '#lib/server/app.ts';
 import { SESSION_COOKIE } from '#lib/server/session.ts';
 
@@ -21,7 +22,10 @@ export const handle: Handle = async ({ event, resolve }) => {
 		if (!event.locals.admin && route !== LOGIN) redirect(303, LOGIN);
 	}
 
-	const response = await resolve(event);
+	const { tag, arah } = BAHASA[pisahBahasa(event.url.pathname).bahasa];
+	const response = await resolve(event, {
+		transformPageChunk: ({ html }) => html.replace('%bahasa%', tag).replace('%arah%', arah)
+	});
 	response.headers.set('x-content-type-options', 'nosniff');
 	response.headers.set('x-frame-options', 'DENY');
 	response.headers.set('referrer-policy', 'strict-origin-when-cross-origin');

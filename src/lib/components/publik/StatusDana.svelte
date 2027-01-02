@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { angka, persen, rupiah, tanggal } from '#lib/format.ts';
+	import { angka, arah, persen, rupiah, t, tanggal, tautan } from '#lib/terjemah.ts';
 	import type { FundSummary } from '#lib/types.ts';
 	import DindingBata from './DindingBata.svelte';
 
@@ -9,41 +9,41 @@
 <section class="ringkasan" aria-labelledby="status-dana">
 	<div class={["lebar panel", { berdinding: !funds || funds.target > 0, tersedia: funds }]}>
 		<div class="rincian">
-			<h2 id="status-dana">Dana pembangunan</h2>
+			<h2 id="status-dana">{t('Dana pembangunan')}</h2>
 			{#if funds}
 				<dl>
 					<div class="utama">
-						<dt>Terkumpul per <time datetime={funds.collectedAsOf}>{tanggal(funds.collectedAsOf)}</time></dt>
+						<dt>{t('Terkumpul per')} <time datetime={funds.collectedAsOf}>{tanggal(funds.collectedAsOf)}</time></dt>
 						<dd class="angka">{rupiah(funds.collected)}</dd>
 					</div>
 					<div>
-						<dt>Kebutuhan sesuai RAB</dt>
+						<dt>{t('Kebutuhan sesuai RAB')}</dt>
 						<dd class="angka">{rupiah(funds.target)}</dd>
 					</div>
 					<div>
-						<dt>Masih dibutuhkan</dt>
+						<dt>{t('Masih dibutuhkan')}</dt>
 						<dd class="angka">{rupiah(funds.shortfall)}</dd>
 					</div>
 				</dl>
 				{#if funds.target > 0}
-					<p class="capaian"><strong>{persen(funds.percent)}</strong> dari kebutuhan dana</p>
+					<p class="capaian"><strong>{persen(funds.percent)}</strong> {t('dari kebutuhan dana')}</p>
 					<div class="batang" aria-hidden="true"><span style:width="{funds.percent}%"></span></div>
 				{/if}
 				<p class="catatan-kas">
 					{#if funds.donationCount === 0}
-						Donasi sesudah {tanggal(funds.opening.asOf)} belum tercatat di sini.
+						{t('Donasi sesudah {tanggal} belum tercatat di sini.', { tanggal: tanggal(funds.opening.asOf) })}
 					{:else}
-						Termasuk {angka(funds.donationCount)} donasi yang dicatat sesudah {tanggal(funds.opening.asOf)}.
+						{t('Termasuk {jumlah} donasi yang dicatat sesudah {tanggal}.', { jumlah: angka(funds.donationCount), tanggal: tanggal(funds.opening.asOf) })}
 					{/if}
 				</p>
 			{:else}
-				<p class="gagal">Data dana sedang tidak dapat dimuat. Silakan buka kembali beberapa saat lagi.</p>
+				<p class="gagal">{t('Data dana sedang tidak dapat dimuat. Silakan buka kembali beberapa saat lagi.')}</p>
 			{/if}
 		</div>
 		<div class="aksi jangan-cetak">
-			<a class="tombol" href="#donasi" data-lacak="ajakan" data-konten="status-dana">Cara berdonasi</a>
-			<a class="laporan" href="/laporan">Laporan dana <span aria-hidden="true">→</span></a>
-			{#if !funds}<a class="laporan" href="#anggaran">Rincian RAB <span aria-hidden="true">↓</span></a>{/if}
+			<a class="tombol" href="#donasi" data-lacak="ajakan" data-konten="status-dana">{t('Cara berdonasi')}</a>
+			<a class="laporan" href={tautan('/laporan')}>{t('Laporan dana')} <span aria-hidden="true">{arah() === 'rtl' ? '←' : '→'}</span></a>
+			{#if !funds}<a class="laporan" href="#anggaran">{t('Rincian RAB')} <span aria-hidden="true">↓</span></a>{/if}
 		</div>
 		{#if !funds || funds.target > 0}
 			<div class="model"><DindingBata {funds} /></div>

@@ -1,3 +1,4 @@
+import { alamatBahasa, SEMUA_BAHASA } from '#lib/bahasa.ts';
 import { logFailure, publicCache, sql } from '#lib/server/app.ts';
 import { newsAddresses } from '#lib/server/public.ts';
 
@@ -12,7 +13,8 @@ export async function GET({ url }) {
 		: [];
 	// slug hanya berisi huruf kecil, angka, dan tanda hubung, jadi aman ditulis langsung ke XML.
 	const pages = [
-		...['/', '/laporan', '/kabar'].map((path) => `<url><loc>${url.origin}${path}</loc></url>`),
+		// Isi kabar hanya berbahasa Indonesia, jadi alamat bahasa lainnya tidak didaftarkan.
+		...SEMUA_BAHASA.flatMap((b) => ['/', '/laporan', '/kabar'].map((path) => `<url><loc>${url.origin}${alamatBahasa(b, path)}</loc></url>`)),
 		...news.map((n) => `<url><loc>${url.origin}/kabar/${n.slug}</loc><lastmod>${n.date}</lastmod></url>`)
 	];
 	return new Response(

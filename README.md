@@ -71,6 +71,18 @@ Menambah atau mencabut admin: ubah `ADMIN_EMAILS`, lalu deploy ulang. Setelah `d
 **Mengubah tabel yang sudah ada:** `create table if not exists` tidak menambah kolom ke tabel lama. Tulis juga
 `alter table ... add column if not exists ...` di `db/schema.sql`, seperti petunjuk di awal berkas itu.
 
+## Bahasa
+
+Halaman warga tersedia dalam empat bahasa: Indonesia di alamat biasa, Inggris (AS) di `/en`, Belanda di `/nl`, dan Arab di `/ar`
+(kanan ke kiri). `/admin` dan isi kabar hanya berbahasa Indonesia.
+
+- Terjemahan ada di `src/lib/terjemahan/{en,nl,ar}.ts`. Kuncinya adalah tulisan Indonesia yang **persis sama**, per paragraf.
+- **Bila admin mengubah isi halaman, RAB, paket, atau tahapan, tulisan itu tampil dalam bahasa Indonesia di semua bahasa** sampai
+  kuncinya diperbarui. Ini disengaja: terjemahan lama yang sudah tidak sesuai lebih berbahaya daripada yang belum ada.
+- Tulisan baru di komponen ditulis `t('...')`. `npm test` gagal bila ada yang belum diterjemahkan.
+- Jumlah uang untuk pembaca luar negeri ditulis `IDR`. Tidak ada konversi mata uang, karena kursnya berubah.
+- Menambah bahasa: satu baris di `BAHASA`, awalan di `pisahBahasa`, satuan di `buatFormat`, dan satu berkas kamus.
+
 ## Analitik (Google Analytics lewat Firebase)
 
 Hanya halaman warga di `pembangunan.masjidogp.or.id` yang dihitung. Admin, komputer sendiri, dan pratinjau Vercel tidak.
@@ -96,6 +108,10 @@ nomor rekening. `donation_intent` adalah niat, bukan donasi yang diterima; angka
 - [ ] Panitia memastikan kedua galang dana Kitabisa masih aktif; sembunyikan yang sudah berakhir.
 - [ ] Panitia mengisi tanggal peletakan batu pertama bila sudah terlaksana, dan status tiap tahap.
 - [ ] DKM memeriksa kutipan ayat dan hadits, termasuk sumber hadits di bagian donasi.
+- [ ] Penutur asli memeriksa terjemahan Arab, Belanda, dan Inggris.
+- [ ] DKM memastikan ejaan Arab nama masjid (sekarang `مسجد منيرة عبدالله الركبان`) dengan dokumen wakaf.
+- [ ] DKM memeriksa kutipan pada bahasa lain: versi Arab memakai teks asli Sahih Muslim 533 dan Abu Dawud 3535, bukan terjemahan balik.
+- [ ] Bendahara menyiapkan data transfer internasional (BIC/SWIFT, alamat bank), dan pengurus memeriksa aturan penerimaan dana luar negeri.
 - [ ] DKM menyetujui pemakaian foto jamaah dan gambar desain di situs dan di repo publik ini.
 
 ## Yang perlu diputuskan

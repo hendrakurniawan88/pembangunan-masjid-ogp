@@ -1,11 +1,15 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
+	import { page } from '$app/state';
+	import { alamatBahasa, BAHASA, pisahBahasa, SEMUA_BAHASA } from '#lib/bahasa.ts';
+	import { bahasa, t, tautan } from '#lib/terjemah.ts';
 	import { NAMA } from './Meta.svelte';
 
 	/** tanpa: id bagian yang sedang tidak tampil, supaya menunya tidak menuju ke mana-mana. */
 	let { beranda = false, notice = '', tanpa = [], children }: { beranda?: boolean; notice?: string; tanpa?: string[]; children: Snippet } = $props();
 
-	const awal = $derived(beranda ? '' : '/');
+	const awal = $derived(beranda ? '' : tautan('/'));
+	const path = $derived(pisahBahasa(page.url.pathname).path);
 	const semua = [
 		{ id: 'kebutuhan', label: 'Kebutuhan' },
 		{ id: 'desain', label: 'Desain' },
@@ -34,64 +38,78 @@
 
 <svelte:window onkeydown={tutupDenganEsc} onpointerdown={tutupDariLuar} />
 
-<a class="lompat" href="#isi">Langsung ke isi</a>
+<a class="lompat" href="#isi">{t('Langsung ke isi')}</a>
 
-{#if notice}<p class="pengumuman jangan-cetak"><span class="lebar">{notice}</span></p>{/if}
+<!-- Muat ulang penuh: lang dan dir pada <html> ditulis server. -->
+<nav class="bahasa gelap jangan-cetak" aria-label={t('Pilih bahasa')}>
+	<div class="lebar">
+		{#each SEMUA_BAHASA as b (b)}<a href={alamatBahasa(b, path) + page.url.search} lang={BAHASA[b].tag} hreflang={BAHASA[b].tag} aria-current={b === bahasa() ? 'true' : undefined} data-sveltekit-reload data-lacak="bahasa" data-konten={b}>{BAHASA[b].nama}</a>{/each}
+	</div>
+</nav>
+
+{#if notice}<p class="pengumuman jangan-cetak"><span class="lebar">{t(notice)}</span></p>{/if}
 
 <header class="kepala jangan-cetak">
 	<div class="lebar">
-		<a class="merek" href="/" aria-label={NAMA + ", beranda"}>
+		<a class="merek" href={tautan('/')} aria-label={t('{nama}, beranda', { nama: t(NAMA) })}>
 			<img src="/logo-dkm.png" alt="" width="187" height="188" />
-			<span>Masjid MAAR 3<small>Orchid Green Park</small></span>
+			<span>{t('Masjid MAAR 3')}<small>Orchid Green Park</small></span>
 		</a>
-		<nav aria-label="Menu utama">
-			{#each menu.filter((m) => ['desain', 'tahapan', 'kabar', 'anggaran'].includes(m.id)) as m (m.id)}<a href="{awal}#{m.id}">{m.label}</a>{/each}
+		<nav aria-label={t('Menu utama')}>
+			{#each menu.filter((m) => ['desain', 'tahapan', 'kabar', 'anggaran'].includes(m.id)) as m (m.id)}<a href="{awal}#{m.id}">{t(m.label)}</a>{/each}
 		</nav>
-		<a class="laporan" href="/laporan">Laporan dana</a>
-		<a class="tombol" href="{awal}#donasi" data-lacak="ajakan" data-konten="kepala">Donasi <span aria-hidden="true">↗</span></a>
+		<a class="laporan" href={tautan('/laporan')}>{t('Laporan dana')}</a>
+		<a class="tombol" href="{awal}#donasi" data-lacak="ajakan" data-konten="kepala">{t('Donasi')} <span aria-hidden="true">↗</span></a>
 	</div>
 </header>
 
 <!-- Ponsel: menu dan donasi selalu terjangkau ibu jari. <details> tetap berfungsi tanpa JavaScript. -->
-<nav class="bilah gelap jangan-cetak" aria-label="Menu dan donasi">
+<nav class="bilah gelap jangan-cetak" aria-label={t('Menu dan donasi')}>
 	<details bind:this={kotak} bind:open={terbuka}>
 		<summary>
 			<svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M2 5h16M2 10h16M2 15h16" stroke="currentColor" stroke-width="2" /></svg>
-			Menu
+			{t('Menu')}
 		</summary>
 		<ul>
-			{#each menu as m (m.id)}<li><a href="{awal}#{m.id}" onclick={() => (terbuka = false)}>{m.label}</a></li>{/each}
-			<li><a href="/laporan" onclick={() => (terbuka = false)}>Laporan dana lengkap</a></li>
+			{#each menu as m (m.id)}<li><a href="{awal}#{m.id}" onclick={() => (terbuka = false)}>{t(m.label)}</a></li>{/each}
+			<li><a href={tautan('/laporan')} onclick={() => (terbuka = false)}>{t('Laporan dana lengkap')}</a></li>
 		</ul>
 	</details>
-	<a class="tombol" href="{awal}#donasi" data-lacak="ajakan" data-konten="bilah-ponsel" onclick={() => (terbuka = false)}>Donasi sekarang</a>
+	<a class="tombol" href="{awal}#donasi" data-lacak="ajakan" data-konten="bilah-ponsel" onclick={() => (terbuka = false)}>{t('Donasi sekarang')}</a>
 </nav>
 
 <main id="isi" tabindex="-1">{@render children()}</main>
 
 <footer class="kaki gelap jangan-cetak">
 	<div class="lebar">
-		<p class="nama">{NAMA}</p>
-		<p>Dikelola oleh panitia pembangunan dan DKM Masjid Muniroh Abdullah Ar-Rukban 3, Orchid Green Park.</p>
-		<p class="privasi">Situs ini memakai Google Analytics dan cookie-nya untuk mengetahui halaman dan bagian yang dibuka pengunjung, supaya isinya dapat diperbaiki. Nama, nomor telepon, dan data donasi tidak dikirim, dan datanya tidak dipakai untuk iklan.</p>
+		<p class="nama">{t(NAMA)}</p>
+		<p>{t('Dikelola oleh panitia pembangunan dan DKM Masjid Muniroh Abdullah Ar-Rukban 3, Orchid Green Park.')}</p>
+		<p class="privasi">{t('Situs ini memakai Google Analytics dan cookie-nya untuk mengetahui halaman dan bagian yang dibuka pengunjung, supaya isinya dapat diperbaiki. Nama, nomor telepon, dan data donasi tidak dikirim, dan datanya tidak dipakai untuk iklan.')}</p>
 		<ul>
-			<li><a href="/">Beranda</a></li>
-				{#each menu.filter((m) => ['kebutuhan', 'profil', 'tanya', 'lokasi'].includes(m.id)) as m (m.id)}<li><a href="{awal}#{m.id}">{m.label}</a></li>{/each}
-			<li><a href="/laporan">Laporan dana</a></li>
-			<li><a href="/kabar">Kabar pembangunan</a></li>
-			<li><!-- Muat ulang penuh: skrip Google dari halaman warga tidak boleh ikut hidup di admin. --><a href="/admin" rel="nofollow" data-sveltekit-reload>Masuk panitia</a></li>
+			<li><a href={tautan('/')}>{t('Beranda')}</a></li>
+				{#each menu.filter((m) => ['kebutuhan', 'profil', 'tanya', 'lokasi'].includes(m.id)) as m (m.id)}<li><a href="{awal}#{m.id}">{t(m.label)}</a></li>{/each}
+			<li><a href={tautan('/laporan')}>{t('Laporan dana')}</a></li>
+			<li><a href={tautan('/kabar')}>{t('Kabar pembangunan')}</a></li>
+			<li><!-- Muat ulang penuh: skrip Google dari halaman warga tidak boleh ikut hidup di admin. --><a href="/admin" rel="nofollow" data-sveltekit-reload>{t('Masuk panitia')}</a></li>
 		</ul>
 	</div>
 </footer>
 
 <style>
 	main:focus { outline: none; }
+	.bahasa { background: var(--roster); color: #fff; }
+	.bahasa .lebar { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 0.2rem; }
+	.bahasa a { display: inline-flex; align-items: center; min-height: 2.75rem; padding-inline: 0.6rem; color: #e1e2e0; font-size: 0.86rem; font-weight: 600; text-decoration: none; border-bottom: 3px solid transparent; }
+	.bahasa a:last-child { margin-inline-end: -0.6rem; }
+	.bahasa a:hover { color: #fff; text-decoration: underline; }
+	.bahasa a[aria-current] { color: #fff; border-bottom-color: var(--bata-terang); }
+
 	.pengumuman { background: var(--tunda-bg); color: var(--tunda); font-weight: 600; }
 	.pengumuman span { display: block; padding-block: 0.7rem; white-space: pre-line; }
 
 	.kepala { background: var(--putih); border-bottom: 1px solid var(--garis); }
 	.kepala .lebar { display: flex; align-items: center; gap: 1rem; min-height: 4.25rem; }
-	.merek { display: flex; align-items: center; gap: 0.7rem; min-height: 2.75rem; margin-right: auto; color: var(--tinta); text-decoration: none; font-weight: 680; font-stretch: 108%; line-height: 1.15; }
+	.merek { display: flex; align-items: center; gap: 0.7rem; min-height: 2.75rem; margin-inline-end: auto; color: var(--tinta); text-decoration: none; font-weight: 680; font-stretch: 108%; line-height: 1.15; }
 	.merek small { display: block; color: var(--tinta-2); font-size: .65rem; font-weight: 555; letter-spacing: .08em; text-transform: uppercase; margin-top: .22rem; }
 	.laporan { display: inline-flex; align-items: center; min-height: 2.75rem; font-size: .86rem; color: var(--tinta); text-decoration: none; font-weight: 600; }
 	.laporan:hover { color: var(--bata); text-decoration: underline; }
@@ -126,6 +144,7 @@
 		.kepala nav { display: flex; }
 		.kepala nav a { display: flex; align-items: center; min-height: 2.75rem; padding: 0 0.6rem; color: var(--tinta); text-decoration: none; font-size: 0.88rem; font-weight: 580; white-space: nowrap; }
 		.kepala nav a:hover { color: var(--bata); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.4em; }
+		.merek, .laporan { white-space: nowrap; }
 		.kepala .tombol { display: inline-flex; min-height: 2.75rem; }
 		.kaki { padding-bottom: 2.5rem; }
 		:global(html:has(.bilah)) { scroll-padding-top: 4.4rem; scroll-padding-bottom: 1rem; }
