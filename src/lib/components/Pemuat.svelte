@@ -1,6 +1,7 @@
 <!-- Garis kemajuan di atas layar selama halaman, saringan, atau halaman daftar berikutnya dimuat. -->
 <script lang="ts">
 	import { navigating } from '$app/state';
+	import { t } from '#lib/terjemah.ts';
 
 	/** Perpindahan yang lebih cepat dari ini tidak perlu indikator; kedipannya justru mengganggu. */
 	const JEDA_MS = 150;
@@ -17,7 +18,7 @@
 </script>
 
 {#if tampil}<div class="pemuat jangan-cetak" aria-hidden="true"><span></span></div>{/if}
-<p class="hanya-pembaca" role="status">{tampil ? 'Memuat halaman…' : ''}</p>
+<p class="hanya-pembaca" role="status">{tampil ? t('Memuat halaman…') : ''}</p>
 
 <style>
 	.pemuat { position: fixed; inset: 0 0 auto; z-index: 200; height: 4px; background: var(--roster); pointer-events: none; }

@@ -1,24 +1,27 @@
 <script lang="ts">
-	import { rupiah, tanggalRingkas } from '#lib/format.ts';
+	import { latin, rupiah, t, tanggalRingkas } from '#lib/terjemah.ts';
 	import type { LedgerRow } from '#lib/types.ts';
 
 	let { rows, judul }: { rows: LedgerRow[]; judul: string } = $props();
+	/** Nama donatur tidak pernah diterjemahkan: "Dana" bisa saja nama orang. */
+	const label = (r: LedgerRow) => (r.kind === 'keluar' || r.label === 'Hamba Allah' ? t(r.label) : latin(r.label));
+	const rincian = (r: LedgerRow) => r.detail.split(' · ').map((d) => t(d)).join(' · ');
 </script>
 
 <table>
 	<caption class="hanya-pembaca">{judul}</caption>
-	<thead><tr><th scope="col" class="tgl">Tanggal</th><th scope="col">Uraian</th><th scope="col" class="jumlah">Jumlah</th></tr></thead>
+	<thead><tr><th scope="col" class="tgl">{t('Tanggal')}</th><th scope="col">{t('Uraian')}</th><th scope="col" class="jumlah">{t('Jumlah')}</th></tr></thead>
 	<tbody>
 		{#each rows as r, i (i)}
 			<tr>
 				<td class="tgl angka">{tanggalRingkas(r.date)}</td>
 				<td>
-					<span class="label">{r.label}</span>
-					<span class="kecil redup"><span class="tgl-kecil">{tanggalRingkas(r.date)}{r.detail ? ', ' : ''}</span>{r.detail}</span>
+					<span class="label">{label(r)}</span>
+					<span class="kecil redup"><span class="tgl-kecil">{tanggalRingkas(r.date)}{r.detail ? ', ' : ''}</span>{rincian(r)}</span>
 				</td>
 				<td class="jumlah angka {r.kind}">
-					<span aria-hidden="true">{r.kind === 'masuk' ? '+' : '−'}</span>{rupiah(r.amount)}
-					<span class="arah">{r.kind === 'masuk' ? 'Masuk' : 'Keluar'}</span>
+					<bdi dir="ltr"><span aria-hidden="true">{r.kind === 'masuk' ? '+' : '−'}</span>{rupiah(r.amount)}</bdi>
+					<span class="arah">{r.kind === 'masuk' ? t('Masuk') : t('Keluar')}</span>
 				</td>
 			</tr>
 		{/each}
@@ -27,10 +30,10 @@
 
 <style>
 	table { width: 100%; border-collapse: collapse; }
-	th { text-align: left; font-size: 0.92rem; font-weight: 600; color: var(--tinta-2); }
-	th, td { padding: 0.7rem 1.2rem 0.7rem 0; border-bottom: 1px solid var(--garis); vertical-align: top; line-height: 1.4; }
+	th { text-align: start; font-size: 0.92rem; font-weight: 600; color: var(--tinta-2); }
+	th, td { padding-block: 0.7rem; padding-inline: 0 1.2rem; border-bottom: 1px solid var(--garis); vertical-align: top; line-height: 1.4; }
 	thead th { border-bottom: 2px solid var(--roster); padding-block: 0.4rem; }
-	.jumlah { padding-right: 0; text-align: right; white-space: nowrap; }
+	.jumlah { padding-inline-end: 0; text-align: end; white-space: nowrap; }
 	td.jumlah { font-weight: 650; }
 	.masuk { color: var(--rambat); }
 	.keluar { color: var(--tinta); }

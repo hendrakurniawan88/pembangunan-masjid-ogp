@@ -5,7 +5,7 @@
 	import Halaman from '#lib/components/publik/Halaman.svelte';
 	import Kerangka from '#lib/components/publik/Kerangka.svelte';
 	import Meta from '#lib/components/publik/Meta.svelte';
-	import { angka, bulan, persen, rupiah, tanggal } from '#lib/format.ts';
+	import { angka, bulan, persen, rupiah, t, tanggal, tautan } from '#lib/terjemah.ts';
 	import type { BudgetGroup, FundSummary, LedgerRow, Paged, ShareCard } from '#lib/types.ts';
 
 	let { data }: { data: { funds: FundSummary | null; budget: BudgetGroup[]; ledger: Paged<LedgerRow>; jenis: '' | 'masuk' | 'keluar'; card: ShareCard } } = $props();
@@ -17,47 +17,47 @@
 	];
 	const alamat = (jenis: string, hal = 1) => {
 		const q = [jenis && `jenis=${jenis}`, hal > 1 && `hal=${hal}`].filter(Boolean).join('&');
-		return `/laporan${q ? `?${q}` : ''}#buku-kas`;
+		return tautan(`/laporan${q ? `?${q}` : ''}#buku-kas`);
 	};
 	const tanpaKelompok = $derived(data.funds ? data.funds.spent - data.budget.reduce((n, g) => n + g.spent, 0) : 0);
 	const bagian = (g: BudgetGroup) => (g.total ? Math.floor((g.spent / g.total) * 1000) / 10 : 0);
 </script>
 
-<Meta path="/laporan" title="Laporan dana, Pembangunan Masjid MAAR 3" description="Buku kas pembangunan Masjid MAAR 3: donasi masuk, pengeluaran, rekap bulanan, dan pemakaian dana per kelompok pekerjaan." card={data.card} />
+<Meta path="/laporan" title={t('Laporan dana, Pembangunan Masjid MAAR 3')} description={t('Buku kas pembangunan Masjid MAAR 3: donasi masuk, pengeluaran, rekap bulanan, dan pemakaian dana per kelompok pekerjaan.')} card={data.card} />
 
 <Kerangka>
 	<div class="bagian lebar">
-		<h1>Laporan dana</h1>
-		<p class="pengantar">Semua donasi dan pengeluaran pembangunan Masjid MAAR 3 yang sudah dicatat panitia.</p>
-		<p class="hanya-cetak">Sumber: {page.url.origin}/laporan</p>
+		<h1>{t('Laporan dana')}</h1>
+		<p class="pengantar">{t('Semua donasi dan pengeluaran pembangunan Masjid MAAR 3 yang sudah dicatat panitia.')}</p>
+		<p class="hanya-cetak">{t('Sumber:')} {page.url.origin}{tautan('/laporan')}</p>
 
 		<div class="tata">
 			<section aria-labelledby="ringkasan">
-				<h2 id="ringkasan">Ringkasan</h2>
+				<h2 id="ringkasan">{t('Ringkasan')}</h2>
 				{#if data.funds}
 					<AngkaDana funds={data.funds} />
 				{:else}
-					<p class="kosong">Data dana sedang tidak dapat dimuat. Silakan buka kembali beberapa saat lagi.</p>
+					<p class="kosong">{t('Data dana sedang tidak dapat dimuat. Silakan buka kembali beberapa saat lagi.')}</p>
 				{/if}
 			</section>
 
 			<section aria-labelledby="bulanan">
-				<h2 id="bulanan">Rekap bulanan</h2>
+				<h2 id="bulanan">{t('Rekap bulanan')}</h2>
 				{#if data.funds?.monthly.length}
 					<table>
-						<caption class="hanya-pembaca">Dana masuk dan keluar per bulan, di luar saldo awal</caption>
-						<thead><tr><th scope="col">Bulan</th><th scope="col">Masuk</th><th scope="col">Keluar</th></tr></thead>
+						<caption class="hanya-pembaca">{t('Dana masuk dan keluar per bulan, di luar saldo awal')}</caption>
+						<thead><tr><th scope="col">{t('Bulan')}</th><th scope="col">{t('Masuk')}</th><th scope="col">{t('Keluar')}</th></tr></thead>
 						<tbody>
 							{#each data.funds.monthly as m (m.month)}
 								<tr><th scope="row">{bulan(m.month)}</th><td class="angka">{rupiah(m.in)}</td><td class="angka">{rupiah(m.out)}</td></tr>
 							{/each}
 						</tbody>
 					</table>
-					<p class="kecil redup">Tidak termasuk saldo awal {rupiah(data.funds.opening.amount)} per {tanggal(data.funds.opening.asOf)}.</p>
+					<p class="kecil redup">{t('Tidak termasuk saldo awal {saldo} per {tanggal}.', { saldo: rupiah(data.funds.opening.amount), tanggal: tanggal(data.funds.opening.asOf) })}</p>
 				{:else if data.funds}
-					<p class="kosong">Belum ada transaksi yang dicatat sesudah saldo awal per {tanggal(data.funds.opening.asOf)}.</p>
+					<p class="kosong">{t('Belum ada transaksi yang dicatat sesudah saldo awal per {tanggal}.', { tanggal: tanggal(data.funds.opening.asOf) })}</p>
 				{:else}
-					<p class="kosong">Rekap sedang tidak dapat dimuat.</p>
+					<p class="kosong">{t('Rekap sedang tidak dapat dimuat.')}</p>
 				{/if}
 			</section>
 		</div>
@@ -65,40 +65,40 @@
 		<!-- Tanpa data dana, Rp0 akan terbaca sebagai "belum terpakai". -->
 		{#if data.funds && data.budget.length}
 			<section aria-labelledby="pemakaian" class="pisah">
-				<h2 id="pemakaian">Pemakaian dana per kelompok RAB</h2>
+				<h2 id="pemakaian">{t('Pemakaian dana per kelompok RAB')}</h2>
 				<ul class="pakai">
 					{#each data.budget as g (g.id)}
 						<li>
-							<p class="nama">{g.title}</p>
+							<p class="nama">{t(g.title)}</p>
 							<div class="batang" aria-hidden="true"><span style:width="{Math.min(100, bagian(g))}%"></span></div>
-							<p class="angka">{rupiah(g.spent)} <span class="redup">dari {rupiah(g.total)} ({persen(bagian(g))})</span></p>
+							<p class="angka">{rupiah(g.spent)} <span class="redup">{t('dari {total} ({persen})', { total: rupiah(g.total), persen: persen(bagian(g)) })}</span></p>
 						</li>
 					{/each}
 				</ul>
-				{#if tanpaKelompok > 0}<p class="lain">Pengeluaran di luar kelompok RAB: <strong class="angka">{rupiah(tanpaKelompok)}</strong></p>{/if}
+				{#if tanpaKelompok > 0}<p class="lain">{t('Pengeluaran di luar kelompok RAB:')} <strong class="angka">{rupiah(tanpaKelompok)}</strong></p>{/if}
 			</section>
 		{/if}
 
 		<section aria-labelledby="buku-kas" class="pisah">
-			<h2 id="buku-kas">Buku kas</h2>
-			<nav class="saring jangan-cetak" aria-label="Saring buku kas">
-				{#each saring as s (s.jenis)}<a href={alamat(s.jenis)} data-lacak="buku-kas" data-konten={s.label} aria-current={data.jenis === s.jenis ? 'page' : undefined}>{s.label}</a>{/each}
+			<h2 id="buku-kas">{t('Buku kas')}</h2>
+			<nav class="saring jangan-cetak" aria-label={t('Saring buku kas')}>
+				{#each saring as s (s.jenis)}<a href={alamat(s.jenis)} data-lacak="buku-kas" data-konten={s.label} aria-current={data.jenis === s.jenis ? 'page' : undefined}>{t(s.label)}</a>{/each}
 			</nav>
 			{#if data.ledger.rows.length}
 				<p class="kecil redup jumlah">
-					{angka(data.ledger.total)} catatan{data.jenis ? ` ${data.jenis}` : ''}, terbaru di atas.
-					{#if data.ledger.pages > 1}<span class="hanya-cetak">Halaman {data.ledger.page} dari {data.ledger.pages}.</span>{/if}
+					{t({ '': '{n} catatan, terbaru di atas.', masuk: '{n} catatan masuk, terbaru di atas.', keluar: '{n} catatan keluar, terbaru di atas.' }[data.jenis], { n: angka(data.ledger.total) })}
+					{#if data.ledger.pages > 1}<span class="hanya-cetak">{t('Halaman {n} dari {total}', { n: data.ledger.page, total: data.ledger.pages })}.</span>{/if}
 				</p>
-				<BukuKas rows={data.ledger.rows} judul="Buku kas{data.jenis ? `, dana ${data.jenis}` : ''}" />
-				<Halaman page={data.ledger.page} pages={data.ledger.pages} href={(n) => alamat(data.jenis, n)} label="Halaman buku kas" />
+				<BukuKas rows={data.ledger.rows} judul={t({ '': 'Buku kas', masuk: 'Buku kas, dana masuk', keluar: 'Buku kas, dana keluar' }[data.jenis])} />
+				<Halaman page={data.ledger.page} pages={data.ledger.pages} href={(n) => alamat(data.jenis, n)} label={t('Halaman buku kas')} />
 			{:else if data.funds}
 				<p class="kosong">
-					{#if data.jenis === 'masuk'}Belum ada donasi yang dicatat sesudah saldo awal.
-					{:else if data.jenis === 'keluar'}Belum ada pengeluaran yang dicatat.
-					{:else}Belum ada donasi atau pengeluaran yang dicatat sesudah saldo awal.{/if}
+					{#if data.jenis === 'masuk'}{t('Belum ada donasi yang dicatat sesudah saldo awal.')}
+					{:else if data.jenis === 'keluar'}{t('Belum ada pengeluaran yang dicatat.')}
+					{:else}{t('Belum ada donasi atau pengeluaran yang dicatat sesudah saldo awal.')}{/if}
 				</p>
 			{:else}
-				<p class="kosong">Buku kas sedang tidak dapat dimuat.</p>
+				<p class="kosong">{t('Buku kas sedang tidak dapat dimuat.')}</p>
 			{/if}
 		</section>
 	</div>
@@ -109,8 +109,8 @@
 	.pisah { margin-top: clamp(3rem, 6vw, 5rem); }
 	h2 { font-size: clamp(1.45rem, 1.2rem + 1vw, 2rem); margin-bottom: 1rem; }
 	table { width: 100%; border-collapse: collapse; margin-bottom: 0.7rem; }
-	th, td { padding: 0.7rem 0 0.7rem 0.6rem; border-bottom: 1px solid var(--garis); text-align: right; line-height: 1.35; vertical-align: top; }
-	th:first-child { padding-left: 0; text-align: left; }
+	th, td { padding-block: 0.7rem; padding-inline: 0.6rem 0; border-bottom: 1px solid var(--garis); text-align: end; line-height: 1.35; vertical-align: top; }
+	th:first-child { padding-inline-start: 0; text-align: start; }
 	thead th { border-bottom: 2px solid var(--roster); font-size: 0.92rem; font-weight: 600; color: var(--tinta-2); padding-top: 0; }
 	tbody th { font-weight: 550; }
 	td { white-space: nowrap; }
@@ -126,7 +126,7 @@
 	.saring a[aria-current] { border-bottom-color: var(--bata); color: var(--bata); }
 	.jumlah { margin: 0.9rem 0; }
 	@media (max-width: 29.99em) { table { font-size: 0.86rem; font-stretch: 88%; } }
-	@media (min-width: 62em) { .tata { grid-template-columns: 1fr 1fr; } .pakai li { grid-template-columns: 16rem minmax(0, 1fr) 25rem; align-items: center; } .pakai .angka { text-align: right; } }
+	@media (min-width: 62em) { .tata { grid-template-columns: 1fr 1fr; } .pakai li { grid-template-columns: 16rem minmax(0, 1fr) 25rem; align-items: center; } .pakai .angka { text-align: end; } }
 	@media print {
 		:global(html) { font-size: 10.5pt; background: #fff; }
 		.bagian { padding: 0; }

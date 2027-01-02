@@ -1,10 +1,11 @@
 <script lang="ts">
+	import { t } from '#lib/terjemah.ts';
 	import type { Quote } from '#lib/types.ts';
 
 	let { quote, besar = false }: { quote: Quote; besar?: boolean } = $props();
 	/** Kutipan yang dimulai huruf kecil adalah potongan kalimat; tandai supaya jujur. */
 	const teks = $derived(
-		(/^\p{Ll}/u.test(quote.text) ? `…${quote.text}` : quote.text)
+		(/^\p{Ll}/u.test(t(quote.text)) ? `…${t(quote.text)}` : t(quote.text))
 			// Kata ulang seperti "masjid-masjid" tidak dipenggal di tanda hubung.
 			.replace(/(?<=\p{L})-(?=\p{L})/gu, '-\u2060')
 	);
@@ -13,7 +14,7 @@
 {#if quote.text}
 	<figure class={{ besar }}>
 		<blockquote><p>“{teks}”</p></blockquote>
-		{#if quote.source}<figcaption>{quote.source}</figcaption>{/if}
+		{#if quote.source}<figcaption>{t(quote.source)}</figcaption>{/if}
 	</figure>
 {/if}
 

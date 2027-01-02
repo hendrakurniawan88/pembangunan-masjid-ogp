@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t, tautan } from '#lib/terjemah.ts';
 	import type { FundSummary, LedgerRow, SiteContent } from '#lib/types.ts';
 	import AngkaDana from './AngkaDana.svelte';
 	import BukuKas from './BukuKas.svelte';
@@ -9,33 +10,33 @@
 
 <section class="bagian putih" id="dana">
 	<div class="lebar">
-		<h2>Buku kas yang terbuka untuk semua</h2>
-		<p class="pengantar">Setiap donasi dan pengeluaran yang dicatat panitia tampil di sini, supaya siapa pun dapat ikut memeriksa.</p>
+		<h2>{t('Buku kas yang terbuka untuk semua')}</h2>
+		<p class="pengantar">{t('Setiap donasi dan pengeluaran yang dicatat panitia tampil di sini, supaya siapa pun dapat ikut memeriksa.')}</p>
 		<div class="tata">
 			{#if funds}
 				<AngkaDana {funds} />
 			{:else}
-				<p class="kosong">Data dana sedang tidak dapat dimuat. Silakan buka kembali beberapa saat lagi.</p>
+				<p class="kosong">{t('Data dana sedang tidak dapat dimuat. Silakan buka kembali beberapa saat lagi.')}</p>
 			{/if}
 			<div>
-				<h3>Catatan terbaru</h3>
+				<h3>{t('Catatan terbaru')}</h3>
 				{#if latest.length}
-					<BukuKas rows={latest} judul="Catatan kas terbaru" />
+					<BukuKas rows={latest} judul={t('Catatan kas terbaru')} />
 				{:else if funds}
-					<p class="kosong">Belum ada donasi atau pengeluaran yang dicatat sesudah saldo awal.</p>
+					<p class="kosong">{t('Belum ada donasi atau pengeluaran yang dicatat sesudah saldo awal.')}</p>
 				{:else}
-					<p class="kosong">Catatan kas sedang tidak dapat dimuat.</p>
+					<p class="kosong">{t('Catatan kas sedang tidak dapat dimuat.')}</p>
 				{/if}
-				<a class="tautan-baris" href="/laporan">Buka laporan lengkap</a>
+				<a class="tautan-baris" href={tautan('/laporan')}>{t('Buka laporan lengkap')}</a>
 			</div>
 		</div>
 		<div class="amanah">
 			<Kutipan quote={content.hadithTrust} />
 			{#if content.reporting.length || content.reportUrl}
 				<div>
-					<h3>Cara laporan disampaikan</h3>
-					<ul>{#each content.reporting as r, i (i)}<li>{r}</li>{/each}</ul>
-					{#if content.reportUrl}<a class="tautan-baris" href={content.reportUrl} data-lacak="laporan" data-konten="laporan-daring" target="_blank" rel="noopener noreferrer">Laporan daring milik panitia (situs lain)</a>{/if}
+					<h3>{t('Cara laporan disampaikan')}</h3>
+					<ul>{#each content.reporting as r, i (i)}<li>{t(r)}</li>{/each}</ul>
+					{#if content.reportUrl}<a class="tautan-baris" href={content.reportUrl} data-lacak="laporan" data-konten="laporan-daring" target="_blank" rel="noopener noreferrer">{t('Laporan daring milik panitia (situs lain)')}</a>{/if}
 				</div>
 			{/if}
 		</div>

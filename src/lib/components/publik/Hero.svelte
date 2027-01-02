@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { t } from '#lib/terjemah.ts';
 
 	let { title, lead }: { title: string; lead: string } = $props();
 	const set = (nama: string, lebar: number[], ext: string) => lebar.map((w) => `/foto/${nama}-${w}.${ext} ${w}w`).join(', ');
@@ -65,19 +66,19 @@
 				sizes="100vw"
 				width="2400"
 				height="1438"
-				alt="Rancangan Masjid MAAR 3 dua lantai saat senja: menara putih, dinding roster hitam bertuliskan nama masjid, dan dinding bata di lantai bawah"
+				alt={t('Rancangan Masjid MAAR 3 dua lantai saat senja: menara putih, dinding roster hitam bertuliskan nama masjid, dan dinding bata di lantai bawah')}
 				fetchpriority="high"
 			/>
 		</picture>
-		<figcaption>Ilustrasi desain, bukan foto bangunan</figcaption>
+		<figcaption>{t('Ilustrasi desain, bukan foto bangunan')}</figcaption>
 	</figure>
 	<div class="lebar">
 		<div class="teks">
-			<h1>{title}</h1>
-			<p>{lead}</p>
+			<h1>{t(title)}</h1>
+			<p>{t(lead)}</p>
 			<div class="aksi">
-				<a class="tombol utama" href="#donasi" data-lacak="ajakan" data-konten="hero">Donasi sekarang</a>
-				<a class="tombol garis" href="#tahapan">Lihat rencana pembangunan</a>
+				<a class="tombol utama" href="#donasi" data-lacak="ajakan" data-konten="hero">{t('Donasi sekarang')}</a>
+				<a class="tombol garis" href="#tahapan">{t('Lihat rencana pembangunan')}</a>
 			</div>
 		</div>
 	</div>
